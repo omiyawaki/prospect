@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+        "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.miyawaki.prospect-web</string>
+
+    <!-- Local HTTP API for prospect-mac. Binds 127.0.0.1:8776. -->
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/miyawaki/tools/prospect/.venv/bin/prospect</string>
+        <string>serve</string>
+        <string>--host</string>
+        <string>127.0.0.1</string>
+        <string>--port</string>
+        <string>8776</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/miyawaki/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>/Users/miyawaki</string>
+    </dict>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/miyawaki/tools/prospect</string>
+
+    <key>StandardOutPath</key>
+    <string>/Users/miyawaki/Library/Logs/prospect-web.stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/miyawaki/Library/Logs/prospect-web.stderr.log</string>
+
+    <key>LowPriorityIO</key>
+    <true/>
+</dict>
+</plist>

@@ -1,0 +1,14 @@
+job_id: TeachingCollege2026Lecturer
+title: Lecturer in Environmental Science
+institution: Teaching College
+country: US
+location: Smalltown, OH
+rank: Lecturer
+appointment_type: teaching faculty
+institution_kind: slac
+url: https://example.edu/jobs/lecturer
+deadline: 2026-09-01
+description: Teaching-only appointment in environmental science.
+status: new
+added_at: 2026-05-05
+modified_at: 2026-05-05

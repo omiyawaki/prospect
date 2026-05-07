@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+        "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.miyawaki.prospect-poll</string>
+
+    <!-- Daily job-source poller. Reads ~/Documents/prospect/sources.yaml,
+         normalizes incoming postings, de-duplicates by URL/source ID, and
+         writes YAML records into ~/Documents/prospect/jobs. -->
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/miyawaki/tools/prospect/.venv/bin/prospect</string>
+        <string>poll</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key><integer>7</integer>
+        <key>Minute</key><integer>30</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/miyawaki/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>/Users/miyawaki</string>
+    </dict>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/miyawaki/tools/prospect</string>
+
+    <key>StandardOutPath</key>
+    <string>/Users/miyawaki/Library/Logs/prospect-poll.stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/miyawaki/Library/Logs/prospect-poll.stderr.log</string>
+
+    <key>LowPriorityIO</key>
+    <true/>
+    <key>Nice</key>
+    <integer>10</integer>
+</dict>
+</plist>

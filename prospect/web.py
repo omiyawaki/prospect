@@ -1,0 +1,130 @@
+"""HTTP API for the Prospect macOS frontend."""
+
+from __future__ import annotations
+
+import http.server
+import json
+import os
+import socketserver
+import threading
+import time
+from pathlib import Path
+from urllib.parse import unquote
+
+from prospect.filters import evaluate
+from prospect.index import Index
+from prospect.store import Library
+
+
+REFRESH_INTERVAL_S = 60
+
+
+def _default_library() -> Library:
+    root = Path(os.environ.get("PROSPECT_LIBRARY", "~/Documents/prospect")).expanduser()
+    return Library(root)
+
+
+def _default_index(lib: Library) -> Index:
+    raw = os.environ.get("PROSPECT_INDEX", "~/Library/Caches/prospect/index.sqlite")
+    return Index(lib, Path(raw).expanduser())
+
+
+def _job_summary(job) -> dict:
+    verdict = evaluate(job)
+    return {
+        "job_id": job.job_id,
+        "title": job.title,
+        "institution": job.institution,
+        "country": job.country,
+        "location": job.location,
+        "deadline": job.deadline.isoformat() if job.deadline else None,
+        "status": job.status,
+        "topic_fit": job.topic_fit,
+        "topic_confidence": job.topic_confidence,
+        "eligibility": verdict.to_dict(),
+    }
+
+
+def _job_detail(job) -> dict:
+    body = _job_summary(job)
+    body.update({
+        "department": job.department,
+        "rank": job.rank,
+        "appointment_type": job.appointment_type,
+        "institution_kind": job.institution_kind,
+        "url": job.url,
+        "source": job.source,
+        "external_id": job.external_id,
+        "posted_at": job.posted_at.isoformat() if job.posted_at else None,
+        "description": job.description,
+        "topics": list(job.topics),
+        "tags": list(job.tags),
+        "topic_reason": job.topic_reason,
+        "added_at": job.added_at.isoformat() if job.added_at else None,
+        "modified_at": job.modified_at.isoformat() if job.modified_at else None,
+        "notes": job.notes or "",
+        "source_fetched_at": job.source_fetched_at.isoformat() if job.source_fetched_at else None,
+    })
+    return body
+
+
+def _list_jobs(lib: Library, idx: Index) -> dict:
+    idx.refresh()
+    jobs = sorted(
+        lib.iter_jobs(),
+        key=lambda j: (j.deadline is None, j.deadline or "9999-99-99", j.institution, j.title),
+    )
+    entries = [_job_summary(j) for j in jobs]
+    return {"count": len(entries), "entries": entries}
+
+
+def _start_refresh_thread(idx: Index) -> None:
+    def loop() -> None:
+        while True:
+            try:
+                idx.refresh()
+            except Exception:
+                pass
+            time.sleep(REFRESH_INTERVAL_S)
+    threading.Thread(target=loop, daemon=True, name="prospect-web-refresh").start()
+
+
+def serve(host: str = "127.0.0.1", port: int = 8776) -> None:
+    lib = _default_library()
+    idx = _default_index(lib)
+    lib.ensure_dirs()
+    idx.refresh()
+    _start_refresh_thread(idx)
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def _json(self, status: int, body: dict | list) -> None:
+            payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def do_GET(self) -> None:
+            if self.path == "/health":
+                return self._json(200, {"ok": True})
+            if self.path == "/api/jobs":
+                return self._json(200, _list_jobs(lib, idx))
+            if self.path.startswith("/api/jobs/"):
+                job_id = unquote(self.path[len("/api/jobs/"):])
+                if not lib.exists(job_id):
+                    return self._json(404, {"error": "not found"})
+                return self._json(200, _job_detail(lib.load(job_id)))
+            self.send_response(404)
+            self.end_headers()
+
+        def log_message(self, fmt: str, *args) -> None:  # noqa: A003
+            return
+
+    class ThreadedServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
+        allow_reuse_address = True
+        daemon_threads = True
+
+    with ThreadedServer((host, port), Handler) as server:
+        print(f"prospect web listening on {host}:{port}", flush=True)
+        server.serve_forever()

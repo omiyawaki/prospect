@@ -613,7 +613,7 @@ def _build_parser() -> argparse.ArgumentParser:
         default=os.environ.get("PROSPECT_TOPIC_BACKEND", "consensus"),
         help="LLM topic-fit backend for non-skipped jobs; use none for source-only polling",
     )
-    poll.add_argument("--topic-model")
+    poll.add_argument("--topic-model", default=os.environ.get("PROSPECT_TOPIC_MODEL"))
     poll.set_defaults(func=cmd_poll)
 
     tuip = sub.add_parser("tui", help="launch the Textual TUI")

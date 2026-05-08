@@ -90,7 +90,11 @@ prospect poll --verbose
 
 `prospect poll` runs the LLM topic filter by default for non-skipped jobs. Use
 `--topic-backend none` for source-shape debugging without LLM calls, or choose a
-single backend with `--topic-backend claude|codex|gemini`.
+single backend with `--topic-backend claude|codex|gemini`. The `mm` LaunchAgent
+currently pins Gemini Flash through `PROSPECT_TOPIC_BACKEND=gemini` and
+`PROSPECT_TOPIC_MODEL=gemini-2.5-flash`; the consensus backend remains available
+for manual runs once all three CLIs are healthy in the noninteractive service
+environment.
 
 RSS/Atom sources can use the generic parser or a named parser when a reputable
 board has a stable-but-nonstandard feed shape:

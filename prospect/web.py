@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from urllib.parse import unquote
 
-from prospect.filters import evaluate
+from prospect.filters import screen_verdict
 from prospect.index import Index
 from prospect.store import Library
 
@@ -30,7 +30,7 @@ def _default_index(lib: Library) -> Index:
 
 
 def _job_summary(job) -> dict:
-    verdict = evaluate(job)
+    verdict = screen_verdict(job)
     return {
         "job_id": job.job_id,
         "title": job.title,
@@ -39,6 +39,8 @@ def _job_summary(job) -> dict:
         "location": job.location,
         "deadline": job.deadline.isoformat() if job.deadline else None,
         "status": job.status,
+        "screen_fit": job.screen_fit,
+        "screen_confidence": job.screen_confidence,
         "topic_fit": job.topic_fit,
         "topic_confidence": job.topic_confidence,
         "eligibility": verdict.to_dict(),
@@ -59,6 +61,7 @@ def _job_detail(job) -> dict:
         "description": job.description,
         "topics": list(job.topics),
         "tags": list(job.tags),
+        "screen_reason": job.screen_reason,
         "topic_reason": job.topic_reason,
         "added_at": job.added_at.isoformat() if job.added_at else None,
         "modified_at": job.modified_at.isoformat() if job.modified_at else None,

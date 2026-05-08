@@ -30,3 +30,26 @@ def test_save_sets_dates(lib: Library):
     loaded = lib.load("NewJob2026Assistant")
     assert loaded.added_at == date(2026, 5, 6)
     assert loaded.modified_at == date(2026, 5, 6)
+
+
+def test_round_trip_preserves_llm_screen_fields():
+    job = JobPosting(
+        job_id="ScreenedJob2026ResearchScientist",
+        title="Research Scientist",
+        institution="Example University",
+        country="US",
+        institution_kind="r1",
+        screen_fit="maybe",
+        screen_confidence="medium",
+        screen_reason="Role autonomy is plausible but the appointment track is underspecified.",
+    )
+
+    text = dumps(job)
+    loaded = loads(text)
+
+    assert "screen_fit: maybe" in text
+    assert loaded.screen_fit == "maybe"
+    assert loaded.screen_confidence == "medium"
+    assert loaded.screen_reason == (
+        "Role autonomy is plausible but the appointment track is underspecified."
+    )

@@ -9,6 +9,8 @@ from typing import Optional
 
 COUNTRY_ENUM = frozenset({"US", "JP"})
 STATUS_ENUM = frozenset({"new", "watch", "hidden", "applied", "archived"})
+FIT_ENUM = frozenset({"keep", "maybe", "skip"})
+CONFIDENCE_ENUM = frozenset({"high", "medium", "low"})
 INSTITUTION_KIND_ENUM = frozenset({
     "r1", "slac", "r2", "rcu", "other", "unknown",
     "jp-university", "jp-research", "jp-other",
@@ -39,6 +41,9 @@ class JobPosting:
     topics: list[str] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)
     status: str = "new"
+    screen_fit: Optional[str] = None
+    screen_confidence: Optional[str] = None
+    screen_reason: Optional[str] = None
     topic_fit: Optional[str] = None
     topic_confidence: Optional[str] = None
     topic_reason: Optional[str] = None
@@ -65,7 +70,11 @@ def validate(job: JobPosting) -> None:
         raise ValidationError(
             f"institution_kind must be one of {sorted(INSTITUTION_KIND_ENUM)}"
         )
-    if job.topic_fit and job.topic_fit not in {"keep", "maybe", "skip"}:
+    if job.screen_fit and job.screen_fit not in FIT_ENUM:
+        raise ValidationError("screen_fit must be keep, maybe, or skip")
+    if job.screen_confidence and job.screen_confidence not in CONFIDENCE_ENUM:
+        raise ValidationError("screen_confidence must be high, medium, or low")
+    if job.topic_fit and job.topic_fit not in FIT_ENUM:
         raise ValidationError("topic_fit must be keep, maybe, or skip")
-    if job.topic_confidence and job.topic_confidence not in {"high", "medium", "low"}:
+    if job.topic_confidence and job.topic_confidence not in CONFIDENCE_ENUM:
         raise ValidationError("topic_confidence must be high, medium, or low")

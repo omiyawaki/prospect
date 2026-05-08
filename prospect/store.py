@@ -18,7 +18,8 @@ CANONICAL_ORDER = [
     "job_id", "title", "institution", "country", "location", "department",
     "rank", "appointment_type", "institution_kind", "url", "source",
     "external_id", "posted_at", "deadline", "description", "topics", "tags",
-    "status", "topic_fit", "topic_confidence", "topic_reason",
+    "status", "screen_fit", "screen_confidence", "screen_reason",
+    "topic_fit", "topic_confidence", "topic_reason",
     "added_at", "modified_at", "notes", "source_fetched_at",
 ]
 
@@ -51,7 +52,7 @@ def _job_to_map(job: JobPosting) -> CommentedMap:
     m = CommentedMap()
     for key in CANONICAL_ORDER:
         value = getattr(job, key)
-        if key in {"description", "notes", "topic_reason"}:
+        if key in {"description", "notes", "screen_reason", "topic_reason"}:
             value = _multiline(value)
         if key in {"topics", "tags"}:
             if value:
@@ -90,6 +91,9 @@ def _job_from_dict(d: dict) -> JobPosting:
         topics=list(d.get("topics") or []),
         tags=list(d.get("tags") or []),
         status=d.get("status") or "new",
+        screen_fit=d.get("screen_fit"),
+        screen_confidence=d.get("screen_confidence"),
+        screen_reason=d.get("screen_reason"),
         topic_fit=d.get("topic_fit"),
         topic_confidence=d.get("topic_confidence"),
         topic_reason=d.get("topic_reason"),

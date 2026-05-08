@@ -13,7 +13,7 @@ from datetime import date
 from pathlib import Path
 from typing import Iterable, Optional
 
-from prospect.filters import evaluate
+from prospect.filters import evaluate, screen_verdict
 from prospect.index import Index
 from prospect.keys import disambiguate, generate, is_valid as job_id_is_valid
 from prospect.schema import STATUS_ENUM, JobPosting, ValidationError, validate
@@ -71,7 +71,7 @@ def _job_to_dict(job: JobPosting) -> dict:
         value = data.get(key)
         if value is not None:
             data[key] = value.isoformat()
-    data["eligibility"] = evaluate(job).to_dict()
+    data["eligibility"] = screen_verdict(job).to_dict()
     return data
 
 
@@ -178,7 +178,8 @@ def cmd_info(args: argparse.Namespace) -> int:
         _err(f"not found: {args.job_id}")
         return 1
     job = lib.load(args.job_id)
-    verdict = evaluate(job)
+    deterministic_verdict = evaluate(job)
+    verdict = screen_verdict(job)
     print(f"{job.job_id}  [{job.status}]")
     print(f"  {job.title}")
     print(f"  {job.institution}  ({job.country})")
@@ -190,9 +191,15 @@ def cmd_info(args: argparse.Namespace) -> int:
         value = getattr(job, key)
         if value:
             print(f"  {key}: {value}")
-    print(f"  eligibility: {verdict.decision} ({verdict.confidence})")
+    label = "screen" if job.screen_fit else "eligibility"
+    print(f"  {label}: {verdict.decision} ({verdict.confidence})")
     for reason in verdict.reasons:
         print(f"    - {reason}")
+    if job.screen_fit and deterministic_verdict.decision != verdict.decision:
+        print(
+            f"  deterministic eligibility: "
+            f"{deterministic_verdict.decision} ({deterministic_verdict.confidence})"
+        )
     if job.topic_fit:
         print(f"  topic fit: {job.topic_fit} ({job.topic_confidence})")
         if job.topic_reason:
@@ -299,7 +306,7 @@ def cmd_ls(args: argparse.Namespace) -> int:
     count = 0
     for (job_id,) in rows:
         job = lib.load(job_id)
-        verdict = evaluate(job)
+        verdict = screen_verdict(job)
         if args.country and job.country != args.country:
             continue
         if args.status and job.status != args.status:
@@ -357,6 +364,27 @@ def cmd_classify(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_classify_screen(args: argparse.Namespace) -> int:
+    from prospect.screen_filter import classify_screen, verdict_dict
+
+    lib = _library()
+    idx = _index(lib)
+    idx.connect()
+    if not lib.exists(args.job_id):
+        _err(f"not found: {args.job_id}")
+        return 1
+    job = lib.load(args.job_id)
+    verdict = classify_screen(job, backend=args.backend, model=args.model)
+    print(json.dumps(verdict_dict(verdict), ensure_ascii=False, indent=2))
+    if not args.dry_run:
+        job.screen_fit = verdict.decision
+        job.screen_confidence = verdict.confidence
+        job.screen_reason = verdict.reason
+        lib.save(job)
+        idx._upsert(job)
+    return 0
+
+
 def cmd_export(args: argparse.Namespace) -> int:
     lib = _library()
     jobs: Iterable[JobPosting]
@@ -390,8 +418,9 @@ def cmd_reindex(args: argparse.Namespace) -> int:
 _SETTABLE = {
     "title", "institution", "country", "location", "department", "rank",
     "appointment_type", "institution_kind", "url", "source", "external_id",
-    "description", "topics", "tags", "status", "topic_fit",
-    "topic_confidence", "topic_reason", "notes",
+    "description", "topics", "tags", "status", "screen_fit",
+    "screen_confidence", "screen_reason", "topic_fit", "topic_confidence",
+    "topic_reason", "notes",
 }
 
 
@@ -431,6 +460,7 @@ def cmd_set(args: argparse.Namespace) -> int:
 
 
 def cmd_poll(args: argparse.Namespace) -> int:
+    from prospect.screen_filter import classify_screen
     from prospect.sources import load_sources, poll_rss
     from prospect.topic_filter import classify_job
 
@@ -459,16 +489,29 @@ def cmd_poll(args: argparse.Namespace) -> int:
                 _existing_ids(idx),
             )
             duplicate = _duplicate_for(job, idx)
-            verdict = evaluate(job)
             if duplicate:
                 if args.verbose:
                     print(f"duplicate {duplicate}: {job.title}")
                 continue
-            if verdict.decision == "skip":
-                job.topic_fit = "skip"
-                job.topic_confidence = verdict.confidence
-                job.topic_reason = "Deterministic eligibility skip: " + "; ".join(verdict.reasons)
-            elif args.topic_backend != "none":
+            if args.screen_backend == "none":
+                screen = evaluate(job)
+                job.screen_fit = screen.decision
+                job.screen_confidence = screen.confidence
+                job.screen_reason = "; ".join(screen.reasons)
+            else:
+                try:
+                    screen_verdict_ = classify_screen(
+                        job, backend=args.screen_backend, model=args.screen_model
+                    )
+                except Exception as e:
+                    filter_errors += 1
+                    _err(f"screen filter failed for {job.title!r}: {e}")
+                    continue
+                job.screen_fit = screen_verdict_.decision
+                job.screen_confidence = screen_verdict_.confidence
+                job.screen_reason = screen_verdict_.reason
+            verdict = screen_verdict(job)
+            if verdict.decision != "skip" and args.topic_backend != "none":
                 try:
                     topic_verdict = classify_job(
                         job, backend=args.topic_backend, model=args.topic_model
@@ -482,7 +525,10 @@ def cmd_poll(args: argparse.Namespace) -> int:
                 job.topic_reason = topic_verdict.reason
             if args.dry_run:
                 topic = job.topic_fit or "-"
-                print(f"{verdict.decision:<6} {topic:<6} {source.id:<30} {job.institution[:30]:<30} {job.title[:90]}")
+                print(
+                    f"{verdict.decision:<6} {topic:<6} "
+                    f"{source.id:<30} {job.institution[:30]:<30} {job.title[:90]}"
+                )
                 continue
             lib.save(job)
             idx._upsert(job)
@@ -566,8 +612,8 @@ def _build_parser() -> argparse.ArgumentParser:
     lsp = sub.add_parser("ls", help="list jobs")
     lsp.add_argument("--country", choices=("US", "JP"))
     lsp.add_argument("--status", choices=sorted(STATUS_ENUM))
-    lsp.add_argument("--eligible", action="store_true", help="hide deterministic skips")
-    lsp.add_argument("--keep", action="store_true", help="show only deterministic keeps")
+    lsp.add_argument("--eligible", action="store_true", help="hide screen skips")
+    lsp.add_argument("--keep", action="store_true", help="show only screen keeps")
     lsp.set_defaults(func=cmd_ls)
 
     screen = sub.add_parser("screen", help="run deterministic eligibility screen")
@@ -585,6 +631,17 @@ def _build_parser() -> argparse.ArgumentParser:
     classify.add_argument("--model")
     classify.add_argument("--dry-run", action="store_true")
     classify.set_defaults(func=cmd_classify)
+
+    classify_screen = sub.add_parser("classify-screen", help="LLM role/institution screen")
+    classify_screen.add_argument("job_id")
+    classify_screen.add_argument(
+        "--backend",
+        choices=("consensus", "codex", "claude", "gemini"),
+        default="consensus",
+    )
+    classify_screen.add_argument("--model")
+    classify_screen.add_argument("--dry-run", action="store_true")
+    classify_screen.set_defaults(func=cmd_classify_screen)
 
     setp = sub.add_parser("set", help="set or clear fields")
     setp.add_argument("job_id")
@@ -607,6 +664,13 @@ def _build_parser() -> argparse.ArgumentParser:
     poll.add_argument("--limit", type=int)
     poll.add_argument("--dry-run", action="store_true")
     poll.add_argument("--verbose", action="store_true")
+    poll.add_argument(
+        "--screen-backend",
+        choices=("consensus", "codex", "claude", "gemini", "none"),
+        default=os.environ.get("PROSPECT_SCREEN_BACKEND", "consensus"),
+        help="LLM role/institution screen backend; use none for deterministic fallback",
+    )
+    poll.add_argument("--screen-model", default=os.environ.get("PROSPECT_SCREEN_MODEL"))
     poll.add_argument(
         "--topic-backend",
         choices=("consensus", "codex", "claude", "gemini", "none"),

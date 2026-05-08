@@ -93,7 +93,12 @@ sources:
         ),
     )
 
-    rc = cli.main(["poll", "--sources", str(sources), "--topic-backend", "consensus"])
+    rc = cli.main([
+        "poll",
+        "--sources", str(sources),
+        "--screen-backend", "none",
+        "--topic-backend", "consensus",
+    ])
 
     assert rc == 0
     [saved] = list((tmp_path / "library" / "jobs").glob("*.yaml"))
@@ -133,8 +138,107 @@ sources:
 
     monkeypatch.setattr("prospect.topic_filter.classify_job", fail)
 
-    rc = cli.main(["poll", "--sources", str(sources), "--topic-backend", "consensus"])
+    rc = cli.main([
+        "poll",
+        "--sources", str(sources),
+        "--screen-backend", "none",
+        "--topic-backend", "consensus",
+    ])
 
     assert rc == 1
     assert "topic filter failed" in capsys.readouterr().err
     assert not (tmp_path / "library" / "jobs").exists()
+
+
+def test_cli_poll_stores_llm_screen_verdict_and_skips_topic_when_screen_skip(
+    tmp_path: Path, monkeypatch
+):
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(
+        """
+sources:
+  - id: fake
+    type: rss
+    url: https://example.edu/feed.xml
+""",
+        encoding="utf-8",
+    )
+    incoming = JobPosting(
+        job_id="Candidate",
+        title="Assistant Professor in Atmospheric Science",
+        institution="Example University",
+        country="US",
+        institution_kind="r1",
+        url="https://example.edu/jobs/assistant",
+        source="fake",
+        external_id="fake-1",
+    )
+    monkeypatch.setattr("prospect.sources.poll_rss", lambda source: iter([incoming]))
+    monkeypatch.setattr(
+        "prospect.screen_filter.classify_screen",
+        lambda job, backend, model=None: TopicVerdict(
+            "skip",
+            "high",
+            "The description is for operations management, not an academic research role.",
+            backend=backend,
+            model=model or "default",
+        ),
+    )
+
+    def fail_topic(*args, **kwargs):
+        raise AssertionError("topic classifier should not run after screen skip")
+
+    monkeypatch.setattr("prospect.topic_filter.classify_job", fail_topic)
+
+    rc = cli.main([
+        "poll",
+        "--sources", str(sources),
+        "--screen-backend", "consensus",
+        "--topic-backend", "consensus",
+    ])
+
+    assert rc == 0
+    [saved] = list((tmp_path / "library" / "jobs").glob("*.yaml"))
+    text = saved.read_text(encoding="utf-8")
+    assert "screen_fit: skip" in text
+    assert "screen_confidence: high" in text
+    assert "operations management" in text
+    assert "topic_fit:" not in text
+
+
+def test_cli_classify_screen_stores_llm_screen_verdict(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
+    job = JobPosting(
+        job_id="Example2026StaffAssociate",
+        title="Staff Associate II",
+        institution="Lamont-Doherty Earth Observatory",
+        country="US",
+        institution_kind="r1",
+    )
+    lib = cli._library()
+    lib.save(job)
+    monkeypatch.setattr(
+        "prospect.screen_filter.classify_screen",
+        lambda job, backend, model=None: TopicVerdict(
+            "maybe",
+            "medium",
+            "Staff appointment may include research autonomy but needs review.",
+            backend=backend,
+            model=model or "default",
+        ),
+    )
+
+    rc = cli.main([
+        "classify-screen",
+        "Example2026StaffAssociate",
+        "--backend", "gemini",
+    ])
+
+    assert rc == 0
+    loaded = lib.load("Example2026StaffAssociate")
+    assert loaded.screen_fit == "maybe"
+    assert loaded.screen_confidence == "medium"
+    assert loaded.screen_reason.startswith("Staff appointment")

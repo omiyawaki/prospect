@@ -192,3 +192,15 @@ def evaluate(job: JobPosting) -> EligibilityVerdict:
         reasons.append("Japan institution gate passes without R1/SLAC filtering")
 
     return EligibilityVerdict("keep", "high", reasons, flags)
+
+
+def screen_verdict(job: JobPosting) -> EligibilityVerdict:
+    """Return the stored LLM screen verdict, falling back to deterministic rules."""
+    if job.screen_fit:
+        return EligibilityVerdict(
+            job.screen_fit,
+            job.screen_confidence or "medium",
+            [job.screen_reason] if job.screen_reason else [],
+            ["llm-screen"],
+        )
+    return evaluate(job)

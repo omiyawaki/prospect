@@ -1,4 +1,5 @@
 from prospect.filters import evaluate
+from prospect.schema import JobPosting
 from prospect.store import Library
 
 
@@ -35,3 +36,27 @@ def test_skips_non_tokyo_adjunct(lib: Library):
     verdict = evaluate(lib.load("KyotoInstitute2026Adjunct"))
     assert verdict.decision == "skip"
     assert "affiliate-exception-failed" in verdict.flags
+
+
+def test_skips_student_and_internship_roles():
+    jobs = [
+        JobPosting(
+            job_id="Candidate",
+            title="PhD Position in Groundwater Hydrology and Machine Learning",
+            institution="Example University",
+            country="US",
+            institution_kind="r1",
+        ),
+        JobPosting(
+            job_id="Candidate",
+            title="Remote Sensing/Spatial Ecology Intern",
+            institution="Example Institute",
+            country="US",
+            institution_kind="r1",
+        ),
+    ]
+
+    for job in jobs:
+        verdict = evaluate(job)
+        assert verdict.decision == "skip"
+        assert "trainee-role" in verdict.flags

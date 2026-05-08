@@ -1,0 +1,24 @@
+sources:
+  - id: agu-us
+    type: rss
+    parser: agu_madgex
+    url: https://findajob.agu.org/jobsrss/?countrycode=US
+    name: AGU Career Center - US jobs
+    default_country: US
+    default_institution_kind: unknown
+
+  - id: egu
+    type: rss
+    parser: egu
+    url: https://www.egu.eu/jobs/rss/
+    name: EGU Jobs
+    default_country: US
+    default_institution_kind: unknown
+
+  - id: rmets
+    type: rss
+    parser: rmets
+    url: https://jobs.rmets.org/jobs.rss
+    name: Royal Meteorological Society Jobs Board
+    default_country: US
+    default_institution_kind: unknown

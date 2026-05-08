@@ -41,6 +41,12 @@ AFFILIATE_TERMS = {
 }
 
 POSTDOC_TERMS = {"postdoc", "postdoctoral", "post-doctoral", "post doctoral"}
+TRAINEE_TERMS = {
+    "graduate research assistantship", "graduate assistantship",
+    "graduate student", "phd position", "ph.d. position", "phd student",
+    "ph.d. student", "phd studentship", "ph.d. studentship", "studentship",
+    "intern", "internship",
+}
 
 
 def _blob(*parts: str | None) -> str:
@@ -125,6 +131,11 @@ def evaluate(job: JobPosting) -> EligibilityVerdict:
     if _has_any(full_text, POSTDOC_TERMS):
         return EligibilityVerdict(
             "skip", "high", ["postdoctoral role rather than faculty/research staff"], ["postdoc"]
+        )
+
+    if _has_any(position_text, TRAINEE_TERMS):
+        return EligibilityVerdict(
+            "skip", "high", ["student or internship role"], ["trainee-role"]
         )
 
     affiliate_like = _has_any(position_text, AFFILIATE_TERMS)

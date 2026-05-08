@@ -12,6 +12,8 @@ The first filter layer is deterministic and job-specific:
 - Research scientist/research faculty positions are allowed.
 - Teaching-only roles such as lecturer, instructor, or teaching professor are
   skipped.
+- Student and trainee roles such as PhD positions, graduate assistantships, and
+  internships are skipped.
 - US roles must be at an R1 university or SLAC. Unknown US institutions are
   held as `maybe` until classified.
 - Adjunct, affiliate, visiting, or joint-appointment roles are allowed only for
@@ -59,12 +61,33 @@ By default records live in `~/Documents/prospect/jobs` and the index lives at
 
 ```yaml
 sources:
-  - id: academicjobs-online-atmospheric
+  - id: agu-us
     type: rss
-    url: https://example.org/feed.xml
-    name: AcademicJobsOnline Atmospheric Science
+    parser: agu_madgex
+    url: https://findajob.agu.org/jobsrss/?countrycode=US
+    name: AGU Career Center - US jobs
     default_country: US
 ```
 
-RSS/Atom support is intentionally generic. Source-specific scrapers can be added
-behind the same normalized `JobPosting` model.
+The first climate/geoscience source set lives at `install/prospect-sources.yaml`.
+Install it to the default library with:
+
+```bash
+mkdir -p ~/Documents/prospect
+cp install/prospect-sources.yaml ~/Documents/prospect/sources.yaml
+prospect poll --dry-run --verbose
+prospect poll --verbose
+```
+
+RSS/Atom sources can use the generic parser or a named parser when a reputable
+board has a stable-but-nonstandard feed shape:
+
+- `generic`: map feed title/link/summary with source defaults.
+- `agu_madgex`: parse AGU/Madgex titles such as `Institution: Job title`.
+- `egu`: parse EGU `Title | Country | Type` items and import only US/Japan
+  records supported by the current schema.
+- `rmets`: parse Royal Meteorological Society titles of the form
+  `Title at Institution (Location)` and import only US/Japan records.
+
+University career pages are intentionally not in this first registry. They vary
+enough that each one should get curated handling rather than a generic scraper.

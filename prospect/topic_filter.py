@@ -225,7 +225,13 @@ def classify_with_gemini(prompt: str, model: Optional[str] = None,
     ]
     if model:
         cmd += ["-m", model]
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    result = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        stdin=subprocess.DEVNULL,
+    )
     if result.returncode != 0:
         raise RuntimeError(f"gemini failed: {result.stderr.strip()[:300]}")
     text = result.stdout

@@ -1,7 +1,14 @@
+import subprocess
+
 import pytest
 
 from prospect.schema import JobPosting
-from prospect.topic_filter import TopicVerdict, classify_job, reconcile
+from prospect.topic_filter import (
+    TopicVerdict,
+    classify_job,
+    classify_with_gemini,
+    reconcile,
+)
 
 
 def _job() -> JobPosting:
@@ -78,3 +85,23 @@ def test_classify_job_consensus_raises_when_all_backends_fail(monkeypatch):
 
     with pytest.raises(RuntimeError, match="all topic backends failed"):
         classify_job(_job(), backend="consensus", parallel=False)
+
+
+def test_classify_with_gemini_closes_stdin(monkeypatch):
+    captured = {}
+
+    def fake_run(cmd, capture_output, text, timeout, stdin=None):
+        captured["stdin"] = stdin
+        return subprocess.CompletedProcess(
+            cmd,
+            0,
+            stdout='{"decision":"skip","confidence":"high","reason":"not a fit"}',
+            stderr="",
+        )
+
+    monkeypatch.setattr("prospect.topic_filter.subprocess.run", fake_run)
+
+    verdict = classify_with_gemini("prompt")
+
+    assert verdict.decision == "skip"
+    assert captured["stdin"] == subprocess.DEVNULL

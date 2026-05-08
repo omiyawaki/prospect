@@ -5,7 +5,8 @@ a terminal UI, and a small HTTP API for the native macOS frontend
 (`prospect-mac`). In the Glean-style deployment, the API runs on `mm` and is
 reached by the Mac app at `http://mm.tail5169ee.ts.net:8776`.
 
-The first filter layer is deterministic and job-specific:
+The first filter layer is deterministic and job-specific. It only handles hard
+constraints and obvious non-openings:
 
 - US or Japan only.
 - Assistant-professor-inclusive or open-rank faculty openings only.
@@ -20,10 +21,18 @@ The first filter layer is deterministic and job-specific:
   Japan positions in the Tokyo metro area.
 
 The second filter layer is a topic-fit classifier that reuses the existing
-paper-interest profile by default:
+paper-interest profile by default. Incoming jobs that pass the hard constraints
+are sent through the same style of three-LLM consensus used by
+`paper_intake`/Glean RSS filtering:
 
 - `~/tools/paper_intake/interests.md`
 - `~/tools/paper_intake/interests_context.md`
+
+Claude, Codex, and Gemini vote independently when `--topic-backend consensus`
+is used. Majority wins; direct ties or save/skip disagreements become `maybe`
+for human review. The LLM decision is stored as `topic_fit` with confidence and
+reasoning, and the macOS app hides `topic_fit: skip` items from the default
+view.
 
 ## Quick Start
 
@@ -78,6 +87,10 @@ cp install/prospect-sources.yaml ~/Documents/prospect/sources.yaml
 prospect poll --dry-run --verbose
 prospect poll --verbose
 ```
+
+`prospect poll` runs the LLM topic filter by default for non-skipped jobs. Use
+`--topic-backend none` for source-shape debugging without LLM calls, or choose a
+single backend with `--topic-backend claude|codex|gemini`.
 
 RSS/Atom sources can use the generic parser or a named parser when a reputable
 board has a stable-but-nonstandard feed shape:

@@ -432,6 +432,7 @@ def cmd_set(args: argparse.Namespace) -> int:
 
 def cmd_poll(args: argparse.Namespace) -> int:
     from prospect.sources import load_sources, poll_rss
+    from prospect.topic_filter import classify_job
 
     lib = _library()
     idx = _index(lib)
@@ -443,6 +444,7 @@ def cmd_poll(args: argparse.Namespace) -> int:
         sources = [s for s in sources if s.id in wanted]
     imported = 0
     polled = False
+    filter_errors = 0
     for source in sources:
         if source.type != "rss":
             _err(f"skipping unsupported source type {source.type!r}: {source.id}")
@@ -462,13 +464,32 @@ def cmd_poll(args: argparse.Namespace) -> int:
                 if args.verbose:
                     print(f"duplicate {duplicate}: {job.title}")
                 continue
+            if verdict.decision == "skip":
+                job.topic_fit = "skip"
+                job.topic_confidence = verdict.confidence
+                job.topic_reason = "Deterministic eligibility skip: " + "; ".join(verdict.reasons)
+            elif args.topic_backend != "none":
+                try:
+                    topic_verdict = classify_job(
+                        job, backend=args.topic_backend, model=args.topic_model
+                    )
+                except Exception as e:
+                    filter_errors += 1
+                    _err(f"topic filter failed for {job.title!r}: {e}")
+                    continue
+                job.topic_fit = topic_verdict.decision
+                job.topic_confidence = topic_verdict.confidence
+                job.topic_reason = topic_verdict.reason
             if args.dry_run:
-                print(f"{verdict.decision:<6} {source.id:<30} {job.institution[:30]:<30} {job.title[:90]}")
+                topic = job.topic_fit or "-"
+                print(f"{verdict.decision:<6} {topic:<6} {source.id:<30} {job.institution[:30]:<30} {job.title[:90]}")
                 continue
             lib.save(job)
             idx._upsert(job)
             imported += 1
             print(job.job_id)
+    if filter_errors and not imported:
+        return 1
     return 0 if imported or args.dry_run or polled else 1
 
 
@@ -556,7 +577,11 @@ def _build_parser() -> argparse.ArgumentParser:
 
     classify = sub.add_parser("classify", help="LLM topic-fit classification")
     classify.add_argument("job_id")
-    classify.add_argument("--backend", choices=("codex", "claude"), default="codex")
+    classify.add_argument(
+        "--backend",
+        choices=("consensus", "codex", "claude", "gemini"),
+        default="consensus",
+    )
     classify.add_argument("--model")
     classify.add_argument("--dry-run", action="store_true")
     classify.set_defaults(func=cmd_classify)
@@ -582,6 +607,13 @@ def _build_parser() -> argparse.ArgumentParser:
     poll.add_argument("--limit", type=int)
     poll.add_argument("--dry-run", action="store_true")
     poll.add_argument("--verbose", action="store_true")
+    poll.add_argument(
+        "--topic-backend",
+        choices=("consensus", "codex", "claude", "gemini", "none"),
+        default=os.environ.get("PROSPECT_TOPIC_BACKEND", "consensus"),
+        help="LLM topic-fit backend for non-skipped jobs; use none for source-only polling",
+    )
+    poll.add_argument("--topic-model")
     poll.set_defaults(func=cmd_poll)
 
     tuip = sub.add_parser("tui", help="launch the Textual TUI")

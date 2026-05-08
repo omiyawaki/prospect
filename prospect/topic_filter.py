@@ -1,8 +1,8 @@
 """LLM topic-fit classifier for job postings.
 
-This intentionally mirrors paper_intake.relevance_filter, but the hard
-eligibility rules live in prospect.filters. The LLM is only asked whether the
-scientific/topic fit matches Osamu's strengths and interests.
+This mirrors paper_intake.relevance_filter: independent LLM backends judge
+research fit against Osamu's profile, then a consensus vote reconciles them.
+Hard non-topic eligibility rules live in prospect.filters.
 """
 
 from __future__ import annotations
@@ -78,17 +78,26 @@ Description:
 ===============================================================================
 DECISION RULES
 ===============================================================================
-- keep: Clear research fit for climate dynamics, atmospheric science, climate \
+- keep: Clear research fit. Core climate dynamics, atmospheric science, climate \
 modeling, radiative feedbacks, large-scale circulation, hydrologic cycle, \
-extremes, AI/weather-climate, or strongly adjacent areas where Osamu's profile \
-would be credible.
-- maybe: Plausible but broad, ambiguous, or department fit is good while the \
-specific ad is underspecified.
-- skip: Topic is clearly outside his strengths/interests even if the rank and \
-location are eligible.
+extremes, AI/weather-climate, or a strong adjacent area with a credible theory \
+hook into Osamu's profile.
+- maybe: Plausible but ambiguous. Broad earth/environmental science, weak or \
+unclear theory hook, department fit is good but the actual job description is \
+underspecified, or the title could map to a relevant climate role but lacks \
+enough evidence.
+- skip: Clear poor fit even if the institution/rank is plausible. Examples: \
+solid-earth geophysics, planetary magnetometry, mineralogy/geochemistry without \
+climate relevance, operations/management-only roles, field instrumentation with \
+no weather-climate connection, or any topic that falls into the profile's \
+"things to skip" guidance.
 
-Output only JSON matching:
+The `reason` field should be one or two short sentences naming the concrete \
+signal that drove the decision.
+
+Output ONLY a JSON object matching:
 {{"decision": "keep"|"maybe"|"skip", "confidence": "high"|"medium"|"low", "reason": "..."}}
+No preamble. No commentary. No code fence.
 """
 
 
@@ -205,13 +214,133 @@ def classify_with_claude(prompt: str, model: str = "haiku",
     )
 
 
-def classify_job(job: JobPosting, backend: str = "codex",
-                 model: Optional[str] = None) -> TopicVerdict:
+def classify_with_gemini(prompt: str, model: Optional[str] = None,
+                         timeout: int = 240) -> TopicVerdict:
+    started = time.time()
+    cmd = [
+        "gemini",
+        "--prompt", prompt,
+        "--output-format", "json",
+        "--approval-mode", "plan",
+    ]
+    if model:
+        cmd += ["-m", model]
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    if result.returncode != 0:
+        raise RuntimeError(f"gemini failed: {result.stderr.strip()[:300]}")
+    text = result.stdout
+    try:
+        wrapper = json.loads(result.stdout)
+        if isinstance(wrapper, dict):
+            for key in ("response", "result", "text", "content", "output"):
+                value = wrapper.get(key)
+                if isinstance(value, str):
+                    text = value
+                    break
+                if isinstance(value, dict):
+                    text = json.dumps(value)
+                    break
+    except json.JSONDecodeError:
+        pass
+    data = _parse_verdict_json(text)
+    return TopicVerdict(
+        decision=data["decision"],
+        confidence=data["confidence"],
+        reason=data["reason"],
+        backend="gemini",
+        model=model or "default",
+        latency_s=round(time.time() - started, 2),
+    )
+
+
+_CONF_RANK = {"high": 3, "medium": 2, "low": 1}
+
+
+def reconcile(*verdicts: TopicVerdict) -> TopicVerdict:
+    if not verdicts:
+        raise ValueError("reconcile requires at least one verdict")
+    if len(verdicts) == 1:
+        return verdicts[0]
+
+    decisions = [v.decision for v in verdicts]
+    backend_tag = "+".join(v.backend for v in verdicts)
+    model_tag = "+".join(v.model for v in verdicts)
+    max_latency = round(max(v.latency_s for v in verdicts), 2)
+
+    counts: dict[str, int] = {}
+    for decision in decisions:
+        counts[decision] = counts.get(decision, 0) + 1
+    top_count = max(counts.values())
+    winners = [decision for decision, count in counts.items() if count == top_count]
+
+    def detail(prefix: str) -> str:
+        parts = [
+            f"{v.backend}({v.decision},{v.confidence}): {v.reason}"
+            for v in verdicts
+        ]
+        return f"{prefix} | " + " || ".join(parts)
+
+    if top_count == len(verdicts):
+        confidence = max((v.confidence for v in verdicts), key=lambda c: _CONF_RANK[c])
+        return TopicVerdict(
+            decisions[0], confidence, detail("UNANIMOUS"),
+            backend=backend_tag, model=model_tag, latency_s=max_latency,
+        )
+
+    if len(winners) == 1:
+        return TopicVerdict(
+            winners[0], "medium", detail(f"MAJORITY ({top_count}/{len(verdicts)})"),
+            backend=backend_tag, model=model_tag, latency_s=max_latency,
+        )
+
+    return TopicVerdict(
+        "maybe", "low", detail(f"TIE/DISPUTED ({'-'.join(sorted(winners))})"),
+        backend=backend_tag, model=model_tag, latency_s=max_latency,
+    )
+
+
+_BACKEND_FNS = {
+    "claude": lambda prompt, model: classify_with_claude(prompt, model=model or "haiku"),
+    "codex": lambda prompt, model: classify_with_codex(prompt, model=model),
+    "gemini": lambda prompt, model: classify_with_gemini(prompt, model=model),
+}
+
+
+def classify_job(
+    job: JobPosting,
+    backend: str = "consensus",
+    model: Optional[str] = None,
+    *,
+    parallel: bool = True,
+) -> TopicVerdict:
     prompt = build_prompt(job)
-    if backend == "codex":
-        return classify_with_codex(prompt, model=model)
-    if backend == "claude":
-        return classify_with_claude(prompt, model=model or "haiku")
+    if backend in _BACKEND_FNS:
+        return _BACKEND_FNS[backend](prompt, model)
+    if backend == "consensus":
+        if parallel:
+            from concurrent.futures import ThreadPoolExecutor
+
+            with ThreadPoolExecutor(max_workers=len(_BACKEND_FNS)) as executor:
+                futures = {
+                    name: executor.submit(fn, prompt, model)
+                    for name, fn in _BACKEND_FNS.items()
+                }
+                verdicts = []
+                for name, future in futures.items():
+                    try:
+                        verdicts.append(future.result())
+                    except Exception as exc:
+                        sys.stderr.write(f"WARN: {name} topic backend failed: {exc}\n")
+        else:
+            verdicts = []
+            for name, fn in _BACKEND_FNS.items():
+                try:
+                    verdicts.append(fn(prompt, model))
+                except Exception as exc:
+                    sys.stderr.write(f"WARN: {name} topic backend failed: {exc}\n")
+        if not verdicts:
+            raise RuntimeError("all topic backends failed")
+        return reconcile(*verdicts)
     raise ValueError(f"unknown topic backend {backend!r}")
 
 

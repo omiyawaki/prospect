@@ -31,6 +31,10 @@
         <string>/Users/miyawaki/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
         <key>HOME</key>
         <string>/Users/miyawaki</string>
+        <key>PROSPECT_SCREEN_BACKEND</key>
+        <string>gemini</string>
+        <key>PROSPECT_SCREEN_MODEL</key>
+        <string>gemini-2.5-flash</string>
         <key>PROSPECT_TOPIC_BACKEND</key>
         <string>gemini</string>
         <key>PROSPECT_TOPIC_MODEL</key>

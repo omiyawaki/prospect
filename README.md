@@ -88,10 +88,13 @@ prospect poll --dry-run --verbose
 prospect poll --verbose
 ```
 
-`prospect poll` runs the LLM topic filter by default for non-skipped jobs. Use
-`--topic-backend none` for source-shape debugging without LLM calls, or choose a
-single backend with `--topic-backend claude|codex|gemini`. The `mm` LaunchAgent
-currently pins Gemini Flash through `PROSPECT_TOPIC_BACKEND=gemini` and
+`prospect poll` runs the LLM role/institution screen first, then the LLM topic
+filter for jobs that survive that screen. Use `--screen-backend none` for the
+deterministic fallback, `--topic-backend none` for source-shape debugging without
+topic LLM calls, or choose a single backend with `--screen-backend
+claude|codex|gemini` and `--topic-backend claude|codex|gemini`. The `mm`
+LaunchAgent currently pins Gemini Flash through `PROSPECT_SCREEN_BACKEND=gemini`,
+`PROSPECT_SCREEN_MODEL=gemini-2.5-flash`, `PROSPECT_TOPIC_BACKEND=gemini`, and
 `PROSPECT_TOPIC_MODEL=gemini-2.5-flash`; the consensus backend remains available
 for manual runs once all three CLIs are healthy in the noninteractive service
 environment.

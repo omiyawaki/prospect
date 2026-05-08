@@ -38,3 +38,21 @@ def test_cli_duplicate_url_returns_4(tmp_path: Path, monkeypatch, capsys):
     assert cli.main(args) == 0
     capsys.readouterr()
     assert cli.main(args) == 4
+
+
+def test_cli_poll_empty_feed_is_success(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(
+        """
+sources:
+  - id: empty
+    type: rss
+    url: https://example.edu/feed.xml
+""",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr("prospect.sources.poll_rss", lambda source: iter([]))
+
+    assert cli.main(["poll", "--sources", str(sources)]) == 0

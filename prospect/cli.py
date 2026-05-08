@@ -442,10 +442,12 @@ def cmd_poll(args: argparse.Namespace) -> int:
         wanted = set(args.only)
         sources = [s for s in sources if s.id in wanted]
     imported = 0
+    polled = False
     for source in sources:
         if source.type != "rss":
             _err(f"skipping unsupported source type {source.type!r}: {source.id}")
             continue
+        polled = True
         for n, job in enumerate(poll_rss(source)):
             if args.limit and n >= args.limit:
                 break
@@ -467,7 +469,7 @@ def cmd_poll(args: argparse.Namespace) -> int:
             idx._upsert(job)
             imported += 1
             print(job.job_id)
-    return 0 if imported or args.dry_run else 1
+    return 0 if imported or args.dry_run or polled else 1
 
 
 def cmd_tui(args: argparse.Namespace) -> int:

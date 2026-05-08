@@ -2,7 +2,8 @@
 
 `prospect` is a local academic-job tracker: YAML job records, a SQLite FTS index,
 a terminal UI, and a small HTTP API for the native macOS frontend
-(`prospect-mac`).
+(`prospect-mac`). In the Glean-style deployment, the API runs on `mm` and is
+reached by the Mac app at `http://mm.tail5169ee.ts.net:8776`.
 
 The first filter layer is deterministic and job-specific:
 
@@ -43,6 +44,10 @@ prospect ls --eligible
 prospect tui
 prospect serve --port 8776
 ```
+
+For the `mm` backend service used by `prospect-mac`, install
+`install/com.miyawaki.prospect-web.plist` into `~/Library/LaunchAgents`. That
+LaunchAgent binds `0.0.0.0:8776` so the API is reachable over Tailscale.
 
 By default records live in `~/Documents/prospect/jobs` and the index lives at
 `~/Library/Caches/prospect/index.sqlite`. Override with `PROSPECT_LIBRARY` and

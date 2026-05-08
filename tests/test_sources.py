@@ -1,6 +1,13 @@
 from pathlib import Path
 
-from prospect.sources import SourceConfig, entry_to_job, load_sources, poll_entries
+from prospect.sources import (
+    SourceConfig,
+    entry_to_job,
+    load_sources,
+    parse_columbia_pageup_jobs,
+    poll_entries,
+    poll_source,
+)
 
 
 def test_load_sources_reads_parser_field(tmp_path: Path):
@@ -173,3 +180,265 @@ def test_poll_entries_filters_parser_skips():
 
     assert len(jobs) == 1
     assert jobs[0].country == "US"
+
+
+def test_columbia_pageup_parser_extracts_lamont_staff_rows():
+    source = SourceConfig(
+        id="columbia-lamont-staff",
+        type="html",
+        parser="columbia_pageup",
+        url="https://opportunities.columbia.edu/jobs/search",
+        default_institution_kind="r1",
+    )
+    html = """
+<table>
+  <tbody>
+    <tr>
+      <td class="job-search-results-title">
+        <a aria-label="Title: Assistant Manager-Facilities"
+           href="https://opportunities.columbia.edu/jobs/assistant-manager-facilities-lamont-doherty-earth-observatory-palisades-ny-united-states">
+           Assistant Manager-Facilities
+        </a>
+      </td>
+      <td class="job-search-results-category"><ul><li>Facilities/Maint/Trades/RealEs</li></ul></td>
+      <td class="job-search-results-department"><ul><li>Lamont-Doherty Earth Observatory</li></ul></td>
+      <td class="job-search-results-employment-type"><ul><li>Full Time</li></ul></td>
+      <td class="job-search-results-location"><ul><li>Lamont-Doherty Earth Observatory (Palisades, NY)</li></ul></td>
+      <td class="job-search-results-dropdown_field_1">Grade 11</td>
+    </tr>
+  </tbody>
+</table>
+"""
+
+    [job] = list(parse_columbia_pageup_jobs(html, source))
+
+    assert job.title == "Assistant Manager-Facilities"
+    assert job.institution == "Lamont-Doherty Earth Observatory at Columbia University"
+    assert job.department == "Lamont-Doherty Earth Observatory"
+    assert job.appointment_type == "Full Time"
+    assert job.location == "Lamont-Doherty Earth Observatory (Palisades, NY)"
+    assert job.institution_kind == "r1"
+    assert job.country == "US"
+    assert job.url == (
+        "https://opportunities.columbia.edu/jobs/"
+        "assistant-manager-facilities-lamont-doherty-earth-observatory-palisades-ny-united-states"
+    )
+    assert job.external_id == "assistant-manager-facilities-lamont-doherty-earth-observatory-palisades-ny-united-states"
+    assert job.tags == ["Facilities/Maint/Trades/RealEs", "Grade 11"]
+
+
+def test_columbia_pageup_parser_uses_detail_json_ld_when_available():
+    source = SourceConfig(
+        id="columbia-lamont-staff",
+        type="html",
+        parser="columbia_pageup",
+        url="https://opportunities.columbia.edu/jobs/search",
+    )
+    html = """
+<table><tbody><tr>
+  <td class="job-search-results-title">
+    <a href="https://opportunities.columbia.edu/jobs/engineer-interm-linux-system-lamont-doherty-earth-observatory-new-york-united-states">
+      Engineer-Interm Linux System
+    </a>
+  </td>
+  <td class="job-search-results-category"><ul><li>Information Technology</li></ul></td>
+  <td class="job-search-results-department"><ul><li>Lamont-Doherty Earth Observatory</li></ul></td>
+  <td class="job-search-results-employment-type"><ul><li>Full Time</li></ul></td>
+  <td class="job-search-results-location"><ul><li>Lamont-Doherty Earth Observatory (Palisades, NY)</li></ul></td>
+  <td class="job-search-results-dropdown_field_1">Grade 12</td>
+</tr></tbody></table>
+"""
+    detail = """
+<script type="application/ld+json">
+{
+  "@context": "http://schema.org/",
+  "@type": "JobPosting",
+  "description": "<p>Position Summary</p><p>Maintain Linux systems for field science.</p>",
+  "datePosted": "2026-05-07T15:29:11Z",
+  "identifier": {"@type": "PropertyValue", "value": "557094"}
+}
+</script>
+"""
+
+    [job] = list(parse_columbia_pageup_jobs(
+        html,
+        source,
+        detail_html_by_url={
+            "https://opportunities.columbia.edu/jobs/engineer-interm-linux-system-lamont-doherty-earth-observatory-new-york-united-states": detail,
+        },
+    ))
+
+    assert job.description == "Position Summary Maintain Linux systems for field science."
+    assert job.posted_at.isoformat() == "2026-05-07"
+    assert job.external_id == "557094"
+
+
+def test_poll_source_dispatches_columbia_pageup(monkeypatch):
+    source = SourceConfig(
+        id="columbia-lamont-staff",
+        type="html",
+        parser="columbia_pageup",
+        url="https://opportunities.columbia.edu/jobs/search",
+    )
+    html = """
+<table><tbody><tr>
+  <td class="job-search-results-title">
+    <a href="https://opportunities.columbia.edu/jobs/procurement-analyst-lamont-doherty-earth-observatory-palisades-ny-united-states">
+      Procurement Analyst
+    </a>
+  </td>
+  <td class="job-search-results-category"><ul><li>Finance/Accounting</li></ul></td>
+  <td class="job-search-results-department"><ul><li>EIS Climate School Admin</li></ul></td>
+  <td class="job-search-results-employment-type"><ul><li>Full Time</li></ul></td>
+  <td class="job-search-results-location"><ul><li>Lamont-Doherty Earth Observatory (Palisades, NY)</li></ul></td>
+  <td class="job-search-results-dropdown_field_1">Grade 11</td>
+</tr></tbody></table>
+"""
+    monkeypatch.setattr("prospect.sources._fetch_text", lambda url, timeout=30.0: html)
+
+    [job] = list(poll_source(source))
+
+    assert job.title == "Procurement Analyst"
+    assert job.department == "EIS Climate School Admin"
+
+
+def test_columbia_pageup_detail_fetch_uses_source_host(monkeypatch):
+    source = SourceConfig(
+        id="columbia-lamont-staff",
+        type="html",
+        parser="columbia_pageup",
+        url="https://8yhdemmdqh.be5869cde785f498140e5287ea244b7c.careersite.pageuppeople.com/jobs/search",
+    )
+    public_url = (
+        "https://opportunities.columbia.edu/jobs/"
+        "assistant-manager-facilities-lamont-doherty-earth-observatory-palisades-ny-united-states"
+    )
+    source_detail_url = (
+        "https://8yhdemmdqh.be5869cde785f498140e5287ea244b7c.careersite.pageuppeople.com/jobs/"
+        "assistant-manager-facilities-lamont-doherty-earth-observatory-palisades-ny-united-states"
+    )
+    search_html = f"""
+<table><tbody><tr>
+  <td class="job-search-results-title"><a href="{public_url}">Assistant Manager-Facilities</a></td>
+  <td class="job-search-results-location"><ul><li>Lamont-Doherty Earth Observatory (Palisades, NY)</li></ul></td>
+</tr></tbody></table>
+"""
+    detail_html = """
+<script type="application/ld+json">
+{"@type":"JobPosting","description":"<p>Facilities role.</p>","datePosted":"2026-05-07T15:29:11Z"}
+</script>
+"""
+    fetched = []
+
+    def fetch(url, timeout=30.0):
+        fetched.append(url)
+        if url == source.url:
+            return search_html
+        if url == source_detail_url:
+            return detail_html
+        raise AssertionError(f"unexpected fetch URL: {url}")
+
+    monkeypatch.setattr("prospect.sources._fetch_text", fetch)
+
+    [job] = list(poll_source(source))
+
+    assert fetched == [source.url, source_detail_url]
+    assert job.url == public_url
+    assert job.description == "Facilities role."
+
+
+def test_columbia_pageup_sitemap_polls_lamont_detail_pages(monkeypatch):
+    source = SourceConfig(
+        id="columbia-lamont-staff",
+        type="html",
+        parser="columbia_pageup_sitemap",
+        url="https://8yhdemmdqh.be5869cde785f498140e5287ea244b7c.careersite.pageuppeople.com/sitemap.xml",
+        default_institution_kind="r1",
+    )
+    public_url = (
+        "https://opportunities.columbia.edu/jobs/"
+        "engineer-interm-linux-system-lamont-doherty-earth-observatory-new-york-united-states"
+    )
+    source_detail_url = (
+        "https://8yhdemmdqh.be5869cde785f498140e5287ea244b7c.careersite.pageuppeople.com/jobs/"
+        "engineer-interm-linux-system-lamont-doherty-earth-observatory-new-york-united-states"
+    )
+    sitemap = f"""
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>{public_url}</loc><lastmod>2026-05-07</lastmod></url>
+  <url><loc>https://opportunities.columbia.edu/jobs/example-morningside-new-york-united-states</loc></url>
+</urlset>
+"""
+    detail_html = """
+<script type="application/ld+json">
+{
+  "@type": "JobPosting",
+  "title": "Engineer-Interm Linux System",
+  "description": "<p>Support scientific Linux systems.</p>",
+  "datePosted": "2026-05-07T15:29:11Z",
+  "validThrough": "2026-08-06T17:29:52Z",
+  "employmentType": "FULL_TIME",
+  "identifier": {"@type": "PropertyValue", "value": "558233"},
+  "jobLocation": [{
+    "@type": "Place",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Lamont-Doherty Earth Observatory (Palisades, NY)",
+      "addressCountry": "US"
+    }
+  }]
+}
+</script>
+"""
+
+    def fetch(url, timeout=30.0):
+        if url == source.url:
+            return sitemap
+        if url == source_detail_url:
+            return detail_html
+        raise AssertionError(f"unexpected fetch URL: {url}")
+
+    monkeypatch.setattr("prospect.sources._fetch_text", fetch)
+
+    [job] = list(poll_source(source))
+
+    assert job.title == "Engineer-Interm Linux System"
+    assert job.institution == "Lamont-Doherty Earth Observatory at Columbia University"
+    assert job.department == "Lamont-Doherty Earth Observatory"
+    assert job.location == "Lamont-Doherty Earth Observatory (Palisades, NY)"
+    assert job.appointment_type == "Full Time"
+    assert job.country == "US"
+    assert job.posted_at.isoformat() == "2026-05-07"
+    assert job.deadline.isoformat() == "2026-08-06"
+    assert job.external_id == "558233"
+    assert job.url == public_url
+
+
+def test_columbia_pageup_sitemap_uses_readable_slug_title_without_detail(monkeypatch):
+    source = SourceConfig(
+        id="columbia-lamont-staff",
+        type="html",
+        parser="columbia_pageup_sitemap",
+        url="https://8yhdemmdqh.be5869cde785f498140e5287ea244b7c.careersite.pageuppeople.com/sitemap.xml",
+    )
+    public_url = (
+        "https://opportunities.columbia.edu/jobs/"
+        "assistant-manager-facilities-lamont-doherty-earth-observatory-palisades-ny-united-states"
+    )
+    sitemap = f"""
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>{public_url}</loc></url>
+</urlset>
+"""
+
+    def fetch(url, timeout=30.0):
+        if url == source.url:
+            return sitemap
+        return ""
+
+    monkeypatch.setattr("prospect.sources._fetch_text", fetch)
+    monkeypatch.setattr("prospect.sources.time.sleep", lambda seconds: None)
+
+    [job] = list(poll_source(source))
+
+    assert job.title == "Assistant Manager Facilities"

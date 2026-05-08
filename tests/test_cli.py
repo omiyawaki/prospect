@@ -42,6 +42,103 @@ def test_cli_duplicate_url_returns_4(tmp_path: Path, monkeypatch, capsys):
     assert cli.main(args) == 4
 
 
+def test_duplicate_for_matches_lamont_cross_source_postings(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
+    lib = cli._library()
+    idx = cli._index(lib)
+    idx.connect()
+    existing = JobPosting(
+        job_id="LamontDoherty2026StaffAssociateII",
+        title="Staff Associate II",
+        institution="Lamont-Doherty Earth Observatory at Columbia University",
+        country="US",
+        institution_kind="r1",
+        url="https://findajob.agu.org/job/8026276/staff-associate-ii/",
+        source="agu-us",
+        external_id="8026276",
+    )
+    lib.save(existing)
+    idx._upsert(existing)
+    incoming = JobPosting(
+        job_id="Candidate",
+        title="Staff Associate II",
+        institution="Columbia University",
+        country="US",
+        institution_kind="r1",
+        location="Lamont-Doherty Earth Observatory (Palisades, NY)",
+        department="Lamont-Doherty Earth Observatory",
+        url="https://opportunities.columbia.edu/jobs/staff-associate-ii-lamont-doherty-earth-observatory-palisades-ny-united-states",
+        source="columbia-lamont-staff",
+        external_id="557094",
+    )
+
+    assert cli._duplicate_for(incoming, idx) == "LamontDoherty2026StaffAssociateII"
+
+
+def test_duplicate_for_matches_ornl_cross_source_postings(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
+    lib = cli._library()
+    idx = cli._index(lib)
+    idx.connect()
+    existing = JobPosting(
+        job_id="ORNL2026PostdoctoralResearchAssociateExperimental",
+        title="Postdoctoral Research Associate - Experimental Geochemistry",
+        institution="ORNL",
+        country="US",
+        url="https://findajob.agu.org/job/8026293/postdoctoral-research-associate-experimental-geochemistry/",
+        source="agu-us",
+        external_id="8026293",
+    )
+    lib.save(existing)
+    idx._upsert(existing)
+    incoming = JobPosting(
+        job_id="Candidate",
+        title="Postdoctoral Research Associate - Experimental Geochemistry",
+        institution="Oak Ridge National Laboratory",
+        country="US",
+        location="Oak Ridge, TN",
+        url="https://jobs.ornl.gov/job/Oak-Ridge-Postdoctoral-Research-Associate-Experimental-Geochemistry-TN-37830/1387730800/",
+        source="ornl",
+        external_id="16381",
+    )
+
+    assert cli._duplicate_for(incoming, idx) == "ORNL2026PostdoctoralResearchAssociateExperimental"
+
+
+def test_duplicate_for_matches_mit_cross_source_postings(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
+    lib = cli._library()
+    idx = cli._index(lib)
+    idx.connect()
+    title = "Research Scientist, Magnetometry Investigation Scientist for the NASA Psyche Mission"
+    existing = JobPosting(
+        job_id="MIT2026ResearchScientistMagnetometryInvestigation",
+        title=title,
+        institution="MIT",
+        country="US",
+        url="https://findajob.agu.org/job/8026295/research-scientist-magnetometry-investigation-scientist-for-the-nasa-psyche-mission/",
+        source="agu-us",
+        external_id="8026295",
+    )
+    lib.save(existing)
+    idx._upsert(existing)
+    incoming = JobPosting(
+        job_id="Candidate",
+        title=title,
+        institution="Massachusetts Institute of Technology",
+        country="US",
+        location="Cambridge, MA",
+        url="https://careers.peopleclick.com/careerscp/client_mit/external/en-us/gateway/viewFromLink.html?jobPostId=33941",
+        source="mit",
+        external_id="25649",
+    )
+
+    assert cli._duplicate_for(incoming, idx) == "MIT2026ResearchScientistMagnetometryInvestigation"
+
+
 def test_cli_poll_empty_feed_is_success(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
     monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
@@ -58,6 +155,44 @@ sources:
     monkeypatch.setattr("prospect.sources.poll_rss", lambda source: iter([]))
 
     assert cli.main(["poll", "--sources", str(sources)]) == 0
+
+
+def test_cli_poll_imports_supported_html_sources(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(
+        """
+sources:
+  - id: columbia-lamont-staff
+    type: html
+    parser: columbia_pageup
+    url: https://opportunities.columbia.edu/jobs/search
+""",
+        encoding="utf-8",
+    )
+    incoming = JobPosting(
+        job_id="Candidate",
+        title="Assistant Manager-Facilities",
+        institution="Lamont-Doherty Earth Observatory at Columbia University",
+        country="US",
+        institution_kind="r1",
+        url="https://opportunities.columbia.edu/jobs/assistant-manager-facilities-lamont-doherty-earth-observatory-palisades-ny-united-states",
+        source="columbia-lamont-staff",
+        external_id="assistant-manager-facilities-lamont-doherty-earth-observatory-palisades-ny-united-states",
+    )
+    monkeypatch.setattr("prospect.sources.poll_source", lambda source: iter([incoming]))
+
+    rc = cli.main([
+        "poll",
+        "--sources", str(sources),
+        "--screen-backend", "none",
+        "--topic-backend", "none",
+    ])
+
+    assert rc == 0
+    [saved] = list((tmp_path / "library" / "jobs").glob("*.yaml"))
+    assert "Assistant Manager-Facilities" in saved.read_text(encoding="utf-8")
 
 
 def test_cli_poll_stores_llm_topic_verdict(tmp_path: Path, monkeypatch):

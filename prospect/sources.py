@@ -1,14 +1,18 @@
-"""Source registry and RSS ingestion."""
+"""Source registry and job-board ingestion."""
 
 from __future__ import annotations
 
+import json
 import re
 import time
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from email.utils import parsedate_to_datetime
 from html import unescape
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Iterable, Iterator, Optional
 
@@ -111,6 +115,22 @@ def _entry_summary(entry) -> str:
 def _strip_html(raw: str) -> str:
     text = re.sub(r"<[^>]+>", " ", raw)
     return re.sub(r"\s+", " ", unescape(text)).strip()
+
+
+def _clean_text(raw: str) -> str:
+    return re.sub(r"\s+", " ", unescape(raw)).strip()
+
+
+def _iso_date(raw: str | None) -> Optional[date]:
+    if not raw:
+        return None
+    try:
+        return date.fromisoformat(raw[:10])
+    except ValueError:
+        try:
+            return datetime.fromisoformat(raw.replace("Z", "+00:00")).date()
+        except ValueError:
+            return None
 
 
 def _first_bold_text(raw: str) -> str:
@@ -313,6 +333,17 @@ def poll_entries(entries: Iterable, source: SourceConfig) -> Iterator[JobPosting
             yield job
 
 
+def _fetch_text(url: str, *, timeout: float = 30.0) -> str:
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 prospect/0.1 academic job tracker"},
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        body = response.read()
+        charset = response.headers.get_content_charset() or "utf-8"
+    return body.decode(charset, errors="replace")
+
+
 def poll_rss(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
     import feedparser
 
@@ -324,3 +355,347 @@ def poll_rss(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPost
         body = response.read()
     parsed = feedparser.parse(body)
     yield from poll_entries(parsed.entries, source)
+
+
+_PAGEUP_FIELD_CLASSES = {
+    "job-search-results-title": "title",
+    "job-search-results-category": "category",
+    "job-search-results-department": "department",
+    "job-search-results-employment-type": "employment_type",
+    "job-search-results-location": "location",
+    "job-search-results-dropdown_field_1": "grade",
+}
+
+
+class _PageUpSearchParser(HTMLParser):
+    def __init__(self, base_url: str):
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.rows: list[dict] = []
+        self._row: Optional[dict] = None
+        self._field: Optional[str] = None
+        self._field_parts: list[str] = []
+        self._li_parts: Optional[list[str]] = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
+        attrs_dict = {key: value or "" for key, value in attrs}
+        if tag == "tr":
+            self._row = {}
+            return
+        if self._row is None:
+            return
+        if tag == "td":
+            classes = set(attrs_dict.get("class", "").split())
+            for class_name, field in _PAGEUP_FIELD_CLASSES.items():
+                if class_name in classes:
+                    self._field = field
+                    self._field_parts = []
+                    break
+            return
+        if self._field == "title" and tag == "a":
+            href = attrs_dict.get("href")
+            if href:
+                self._row["url"] = urllib.parse.urljoin(self.base_url, href)
+        if self._field and tag == "li":
+            self._li_parts = []
+
+    def handle_data(self, data: str) -> None:
+        if not self._field:
+            return
+        if self._li_parts is not None:
+            self._li_parts.append(data)
+        else:
+            self._field_parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if self._row is None:
+            return
+        if tag == "li" and self._field and self._li_parts is not None:
+            self._add_field_value(self._field, _clean_text(" ".join(self._li_parts)))
+            self._li_parts = None
+            return
+        if tag == "td" and self._field:
+            values = self._row.get(self._field)
+            if not values:
+                self._add_field_value(self._field, _clean_text(" ".join(self._field_parts)))
+            self._field = None
+            self._field_parts = []
+            self._li_parts = None
+            return
+        if tag == "tr":
+            if self._row.get("title") and self._row.get("url"):
+                self.rows.append(self._row)
+            self._row = None
+            self._field = None
+            self._field_parts = []
+            self._li_parts = None
+
+    def _add_field_value(self, field: str, value: str) -> None:
+        if not value:
+            return
+        self._row.setdefault(field, []).append(value)
+
+
+class _JSONLDParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.scripts: list[str] = []
+        self._collecting = False
+        self._parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
+        if tag != "script":
+            return
+        attrs_dict = {key.lower(): (value or "") for key, value in attrs}
+        if attrs_dict.get("type", "").lower() == "application/ld+json":
+            self._collecting = True
+            self._parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self._collecting:
+            self._parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "script" and self._collecting:
+            self.scripts.append("".join(self._parts).strip())
+            self._collecting = False
+            self._parts = []
+
+
+def _first(values: object) -> str:
+    if isinstance(values, list) and values:
+        return values[0]
+    if isinstance(values, str):
+        return values
+    return ""
+
+
+def _all(values: object) -> list[str]:
+    return values if isinstance(values, list) else ([values] if isinstance(values, str) else [])
+
+
+def _pageup_external_id(url: str) -> str:
+    path = urllib.parse.urlparse(url).path.rstrip("/")
+    return path.rsplit("/", 1)[-1] if path else url
+
+
+def _pageup_title_from_url(url: str) -> str:
+    slug = _pageup_external_id(url)
+    slug = re.sub(r"-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$", "", slug)
+    marker = "-lamont-doherty-earth-observatory"
+    if marker in slug:
+        slug = slug.split(marker, 1)[0]
+    return _clean_text(slug.replace("-", " ").title())
+
+
+def _jobposting_json_ld(detail_html: str) -> Optional[dict]:
+    parser = _JSONLDParser()
+    parser.feed(detail_html)
+    for script in parser.scripts:
+        try:
+            payload = json.loads(script)
+        except json.JSONDecodeError:
+            continue
+        items = payload if isinstance(payload, list) else [payload]
+        for item in items:
+            if isinstance(item, dict) and item.get("@type") == "JobPosting":
+                return item
+    return None
+
+
+def _apply_columbia_pageup_detail(job: JobPosting, detail_html: str) -> JobPosting:
+    detail = _jobposting_json_ld(detail_html)
+    if not detail:
+        return job
+    description = detail.get("description")
+    if isinstance(description, str):
+        job.description = _strip_html(description)
+    posted_at = _iso_date(detail.get("datePosted") if isinstance(detail.get("datePosted"), str) else None)
+    if posted_at:
+        job.posted_at = posted_at
+    deadline = _iso_date(detail.get("validThrough") if isinstance(detail.get("validThrough"), str) else None)
+    if deadline:
+        job.deadline = deadline
+    identifier = detail.get("identifier")
+    if isinstance(identifier, dict) and identifier.get("value"):
+        job.external_id = str(identifier["value"])
+    return job
+
+
+def _employment_type_label(raw: object) -> Optional[str]:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    return raw.replace("_", " ").title()
+
+
+def _address_from_jobposting(detail: dict) -> dict:
+    locations = detail.get("jobLocation")
+    location = None
+    if isinstance(locations, list) and locations:
+        location = locations[0]
+    elif isinstance(locations, dict):
+        location = locations
+    if not isinstance(location, dict):
+        return {}
+    address = location.get("address")
+    return address if isinstance(address, dict) else {}
+
+
+def _columbia_pageup_job_from_detail(
+    public_url: str,
+    source: SourceConfig,
+    detail_html: str,
+) -> JobPosting:
+    detail = _jobposting_json_ld(detail_html) or {}
+    address = _address_from_jobposting(detail)
+    country = address.get("addressCountry") if isinstance(address.get("addressCountry"), str) else ""
+    country = country if country in {"US", "JP"} else source.default_country
+    title = detail.get("title") if isinstance(detail.get("title"), str) else ""
+    job = JobPosting(
+        job_id="Candidate",
+        title=title or _pageup_title_from_url(public_url),
+        institution="Lamont-Doherty Earth Observatory at Columbia University",
+        country=country,
+        location=address.get("addressLocality") if isinstance(address.get("addressLocality"), str) else "",
+        department="Lamont-Doherty Earth Observatory",
+        appointment_type=_employment_type_label(detail.get("employmentType")),
+        institution_kind=source.default_institution_kind,
+        url=public_url,
+        source=source.id,
+        external_id=_pageup_external_id(public_url),
+        source_fetched_at=date.today(),
+    )
+    return _apply_columbia_pageup_detail(job, detail_html)
+
+
+def _fetch_url_for_source_host(source_url: str, public_url: str) -> str:
+    source = urllib.parse.urlparse(source_url)
+    public = urllib.parse.urlparse(public_url)
+    if not source.scheme or not source.netloc or not public.scheme or not public.netloc:
+        return public_url
+    if public.netloc == source.netloc:
+        return public_url
+    return urllib.parse.urlunparse((
+        source.scheme,
+        source.netloc,
+        public.path,
+        public.params,
+        public.query,
+        public.fragment,
+    ))
+
+
+def parse_columbia_pageup_jobs(
+    html: str,
+    source: SourceConfig,
+    *,
+    detail_html_by_url: Optional[dict[str, str]] = None,
+) -> Iterator[JobPosting]:
+    parser = _PageUpSearchParser(source.url)
+    parser.feed(html)
+    for row in parser.rows:
+        url = _first(row.get("url"))
+        categories = _all(row.get("category"))
+        grade = _first(row.get("grade"))
+        tags = [*categories]
+        if grade:
+            tags.append(grade)
+        job = JobPosting(
+            job_id="Candidate",
+            title=_first(row.get("title")) or "(untitled job)",
+            institution="Lamont-Doherty Earth Observatory at Columbia University",
+            country=source.default_country,
+            location="; ".join(_all(row.get("location"))),
+            department="; ".join(_all(row.get("department"))) or None,
+            appointment_type="; ".join(_all(row.get("employment_type"))) or None,
+            institution_kind=source.default_institution_kind,
+            url=url,
+            source=source.id,
+            external_id=_pageup_external_id(url) if url else None,
+            tags=tags,
+            source_fetched_at=date.today(),
+        )
+        if detail_html_by_url and url in detail_html_by_url:
+            _apply_columbia_pageup_detail(job, detail_html_by_url[url])
+        yield job
+
+
+def poll_columbia_pageup(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
+    html = _fetch_text(source.url, timeout=timeout)
+    if "AwsWafIntegration" in html or "awsWafCookieDomainList" in html:
+        raise RuntimeError(f"Columbia PageUp returned a browser challenge: {source.id}")
+    if not html.strip():
+        raise RuntimeError(f"Columbia PageUp returned an empty response: {source.id}")
+    for job in parse_columbia_pageup_jobs(html, source):
+        if job.url:
+            try:
+                detail_html = _fetch_text(
+                    _fetch_url_for_source_host(source.url, job.url),
+                    timeout=timeout,
+                )
+            except Exception:
+                detail_html = ""
+            if detail_html and "AwsWafIntegration" not in detail_html:
+                _apply_columbia_pageup_detail(job, detail_html)
+        yield job
+
+
+def _sitemap_locs(xml_text: str) -> list[str]:
+    root = ET.fromstring(xml_text)
+    return [
+        element.text.strip()
+        for element in root.findall(".//{*}loc")
+        if element.text and element.text.strip()
+    ]
+
+
+def _is_blocked_or_empty_pageup_response(html: str) -> bool:
+    return (
+        not html.strip()
+        or "AwsWafIntegration" in html
+        or "awsWafCookieDomainList" in html
+    )
+
+
+def _fetch_pageup_detail(url: str, *, timeout: float = 30.0) -> str:
+    for attempt in range(2):
+        html = _fetch_text(url, timeout=timeout)
+        if not _is_blocked_or_empty_pageup_response(html):
+            return html
+        if attempt == 0:
+            time.sleep(5.0)
+    return ""
+
+
+def poll_columbia_pageup_sitemap(
+    source: SourceConfig,
+    *,
+    timeout: float = 30.0,
+) -> Iterator[JobPosting]:
+    sitemap = _fetch_text(source.url, timeout=timeout)
+    if "AwsWafIntegration" in sitemap or "awsWafCookieDomainList" in sitemap:
+        raise RuntimeError(f"Columbia PageUp returned a browser challenge: {source.id}")
+    for public_url in _sitemap_locs(sitemap):
+        if "lamont-doherty-earth-observatory" not in public_url.lower():
+            continue
+        detail_html = _fetch_pageup_detail(
+            _fetch_url_for_source_host(source.url, public_url),
+            timeout=timeout,
+        )
+        yield _columbia_pageup_job_from_detail(public_url, source, detail_html)
+
+
+def poll_source(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
+    if source.type == "rss":
+        if timeout == 30.0:
+            yield from poll_rss(source)
+        else:
+            yield from poll_rss(source, timeout=timeout)
+        return
+    if source.type == "html" and source.parser == "columbia_pageup":
+        yield from poll_columbia_pageup(source, timeout=timeout)
+        return
+    if source.type == "html" and source.parser == "columbia_pageup_sitemap":
+        yield from poll_columbia_pageup_sitemap(source, timeout=timeout)
+        return
+    raise ValueError(f"unsupported source type/parser {source.type!r}/{source.parser!r}: {source.id}")

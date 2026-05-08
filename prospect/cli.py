@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -96,6 +97,56 @@ def _duplicate_for(job: JobPosting, idx: Index) -> Optional[str]:
         ).fetchone()
         if row:
             return row[0]
+    title_key = _duplicate_text_key(job.title)
+    family_key = _institution_family_key(
+        job.institution,
+        location=job.location,
+        department=job.department,
+        source=job.source,
+    )
+    if title_key and family_key:
+        rows = conn.execute(
+            "SELECT job_id, title, institution, location, department, source "
+            "FROM records WHERE country = ?",
+            (job.country,),
+        ).fetchall()
+        for job_id, title, institution, location, department, source in rows:
+            if title_key != _duplicate_text_key(title):
+                continue
+            existing_family = _institution_family_key(
+                institution,
+                location=location,
+                department=department,
+                source=source,
+            )
+            if family_key == existing_family:
+                return job_id
+    return None
+
+
+def _duplicate_text_key(raw: str | None) -> str:
+    if not raw:
+        return ""
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", raw.lower())).strip()
+
+
+def _institution_family_key(
+    institution: str | None,
+    *,
+    location: str | None = None,
+    department: str | None = None,
+    source: str | None = None,
+) -> Optional[str]:
+    text = _duplicate_text_key(
+        " ".join(part for part in (institution, location, department, source) if part)
+    )
+    words = set(text.split())
+    if "lamont" in words and ("doherty" in words or "columbia" in words):
+        return "columbia-lamont"
+    if "ornl" in words or "oak ridge national laboratory" in text:
+        return "ornl"
+    if "mit" in words or "massachusetts institute of technology" in text:
+        return "mit"
     return None
 
 
@@ -461,7 +512,7 @@ def cmd_set(args: argparse.Namespace) -> int:
 
 def cmd_poll(args: argparse.Namespace) -> int:
     from prospect.screen_filter import classify_screen
-    from prospect.sources import load_sources, poll_rss
+    from prospect.sources import load_sources, poll_source
     from prospect.topic_filter import classify_job
 
     lib = _library()
@@ -476,11 +527,8 @@ def cmd_poll(args: argparse.Namespace) -> int:
     polled = False
     filter_errors = 0
     for source in sources:
-        if source.type != "rss":
-            _err(f"skipping unsupported source type {source.type!r}: {source.id}")
-            continue
         polled = True
-        for n, job in enumerate(poll_rss(source)):
+        for n, job in enumerate(poll_source(source)):
             if args.limit and n >= args.limit:
                 break
             year = job.posted_at.year if job.posted_at else date.today().year

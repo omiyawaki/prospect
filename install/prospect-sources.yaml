@@ -22,3 +22,11 @@ sources:
     name: Royal Meteorological Society Jobs Board
     default_country: US
     default_institution_kind: unknown
+
+  - id: columbia-lamont-staff
+    type: html
+    parser: columbia_pageup_sitemap
+    url: https://8yhdemmdqh.be5869cde785f498140e5287ea244b7c.careersite.pageuppeople.com/sitemap.xml
+    name: Columbia/Lamont-Doherty staff jobs
+    default_country: US
+    default_institution_kind: r1

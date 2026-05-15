@@ -2,8 +2,8 @@
 
 `prospect` is a local academic-job tracker: YAML job records, a SQLite FTS index,
 a terminal UI, and a small HTTP API for the native macOS frontend
-(`prospect-mac`). In the Glean-style deployment, the API runs on `mm` and is
-reached by the Mac app at `http://mm.tail5169ee.ts.net:8776`.
+(`prospect-mac`). In the Glean-style deployment, the API runs on `home` and is
+reached by the Mac app at `http://home.tail5169ee.ts.net:8776`.
 
 The first filter layer is deterministic and job-specific. It only handles hard
 constraints and obvious non-openings:
@@ -56,7 +56,7 @@ prospect tui
 prospect serve --port 8776
 ```
 
-For the `mm` backend service used by `prospect-mac`, install
+For the `home` backend service used by `prospect-mac`, install
 `install/com.miyawaki.prospect-web.plist` into `~/Library/LaunchAgents`. That
 LaunchAgent binds `0.0.0.0:8776` so the API is reachable over Tailscale.
 
@@ -92,7 +92,7 @@ prospect poll --verbose
 filter for jobs that survive that screen. Use `--screen-backend none` for the
 deterministic fallback, `--topic-backend none` for source-shape debugging without
 topic LLM calls, or choose a single backend with `--screen-backend
-claude|codex|gemini` and `--topic-backend claude|codex|gemini`. The `mm`
+claude|codex|gemini` and `--topic-backend claude|codex|gemini`. The `home`
 LaunchAgent currently pins Gemini Flash through `PROSPECT_SCREEN_BACKEND=gemini`,
 `PROSPECT_SCREEN_MODEL=gemini-2.5-flash`, `PROSPECT_TOPIC_BACKEND=gemini`, and
 `PROSPECT_TOPIC_MODEL=gemini-2.5-flash`; the consensus backend remains available

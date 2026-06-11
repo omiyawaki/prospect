@@ -618,6 +618,25 @@ def cmd_source_coverage(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_discover_workday(args: argparse.Namespace) -> int:
+    from prospect.source_discovery import (
+        discover_workday_sources,
+        load_workday_candidates,
+        source_configs_to_yaml,
+    )
+    from prospect.sources import load_sources
+
+    candidates = load_workday_candidates(args.candidates)
+    existing_sources = load_sources(args.existing_sources) if args.existing_sources else []
+    sources = discover_workday_sources(
+        candidates,
+        existing_sources=existing_sources,
+        timeout=args.timeout,
+    )
+    print(source_configs_to_yaml(sources), end="")
+    return 0
+
+
 def cmd_tui(args: argparse.Namespace) -> int:
     from prospect.tui.app import ProspectApp
 
@@ -764,6 +783,12 @@ def _build_parser() -> argparse.ArgumentParser:
     coverage.add_argument("--json", action="store_true")
     coverage.add_argument("--missing", action="store_true", help="also list institutions with no aggregate/direct coverage")
     coverage.set_defaults(func=cmd_source_coverage)
+
+    discover_workday = sub.add_parser("discover-workday", help="validate Workday source candidates")
+    discover_workday.add_argument("--candidates", required=True)
+    discover_workday.add_argument("--existing-sources")
+    discover_workday.add_argument("--timeout", type=float, default=30.0)
+    discover_workday.set_defaults(func=cmd_discover_workday)
 
     tuip = sub.add_parser("tui", help="launch the Textual TUI")
     tuip.set_defaults(func=cmd_tui)

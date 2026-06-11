@@ -179,6 +179,38 @@ sources:
     assert "tokyo total=49" in out
 
 
+def test_cli_discover_workday_prints_new_sources(tmp_path: Path, monkeypatch, capsys):
+    candidates = tmp_path / "candidates.yaml"
+    candidates.write_text(
+        """
+candidates:
+  - institution: Boston University
+    kind: r1
+    url: https://bu.wd1.myworkdayjobs.com/External
+""",
+        encoding="utf-8",
+    )
+    existing = tmp_path / "sources.yaml"
+    existing.write_text("sources: []\n", encoding="utf-8")
+
+    monkeypatch.setattr(
+        "prospect.source_discovery._fetch_json",
+        lambda url, timeout=30.0, payload=None: {"total": 0, "jobPostings": []},
+    )
+
+    rc = cli.main([
+        "discover-workday",
+        "--candidates", str(candidates),
+        "--existing-sources", str(existing),
+    ])
+
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "id: boston-university-workday" in out
+    assert "url: https://bu.wd1.myworkdayjobs.com/External" in out
+    assert "default_institution: Boston University" in out
+
+
 def test_cli_poll_imports_supported_html_sources(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
     monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))

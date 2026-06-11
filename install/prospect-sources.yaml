@@ -185,3 +185,276 @@ sources:
       - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: brown-university-workday
+    type: workday
+    parser: workday
+    url: https://brown.wd5.myworkdayjobs.com/staff-careers-brown
+    name: Brown University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Brown University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: carnegie-mellon-university-workday
+    type: workday
+    parser: workday
+    url: https://cmu.wd5.myworkdayjobs.com/CMU
+    name: Carnegie Mellon University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Carnegie Mellon University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: iowa-state-university-workday
+    type: workday
+    parser: workday
+    url: https://isu.wd1.myworkdayjobs.com/IowaStateJobs
+    name: Iowa State University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Iowa State University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: penn-state-academic-workday
+    type: workday
+    parser: workday
+    url: https://psu.wd1.myworkdayjobs.com/PSU_Academic
+    name: Pennsylvania State University academic jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Pennsylvania State University-Main Campus
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-maryland-college-park-workday
+    type: workday
+    parser: workday
+    url: https://umd.wd1.myworkdayjobs.com/UMCP
+    name: University of Maryland - College Park jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Maryland - College Park
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: howard-university-workday
+    type: workday
+    parser: workday
+    url: https://howard.wd1.myworkdayjobs.com/HU
+    name: Howard University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Howard University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: colorado-school-of-mines-workday
+    type: workday
+    parser: workday
+    url: https://mines.wd1.myworkdayjobs.com/Mines_Careers
+    name: Colorado School of Mines jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Colorado School of Mines
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: colorado-state-university-fort-collins-workday
+    type: workday
+    parser: workday
+    url: https://csusystem.wd12.myworkdayjobs.com/fortcollins_careers
+    name: Colorado State University-Fort Collins jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Colorado State University-Fort Collins
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: carleton-college-workday
+    type: workday
+    parser: workday
+    url: https://carleton.wd1.myworkdayjobs.com/CarletonCareers
+    name: Carleton College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Carleton College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: bryn-mawr-college-workday
+    type: workday
+    parser: workday
+    url: https://brynmawr.wd12.myworkdayjobs.com/External
+    name: Bryn Mawr College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Bryn Mawr College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: college-of-the-holy-cross-workday
+    type: workday
+    parser: workday
+    url: https://holycross.wd12.myworkdayjobs.com/Careers
+    name: College of the Holy Cross jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: College of the Holy Cross
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: denison-university-workday
+    type: workday
+    parser: workday
+    url: https://denisonuniversity.wd12.myworkdayjobs.com/DU
+    name: Denison University jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Denison University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: smith-college-workday
+    type: workday
+    parser: workday
+    url: https://smithcollege.wd5.myworkdayjobs.com/smithcollege
+    name: Smith College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Smith College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: hamilton-college-workday
+    type: workday
+    parser: workday
+    url: https://hamiltoncollege.wd115.myworkdayjobs.com/HamiltonCollegeJobOpportunities
+    name: Hamilton College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Hamilton College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: haverford-college-workday
+    type: workday
+    parser: workday
+    url: https://haverford.wd1.myworkdayjobs.com/External
+    name: Haverford College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Haverford College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: pomona-college-workday
+    type: workday
+    parser: workday
+    url: https://theclaremontcolleges.wd1.myworkdayjobs.com/POM_Careers
+    name: Pomona College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Pomona College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-louisville-workday
+    type: workday
+    parser: workday
+    url: https://uofl.wd1.myworkdayjobs.com/UofLCareerSite
+    name: University of Louisville jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Louisville
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-kentucky-workday
+    type: workday
+    parser: workday
+    url: https://univofky.wd108.myworkdayjobs.com/UKSC
+    name: University of Kentucky jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Kentucky
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-nevada-reno-workday
+    type: workday
+    parser: workday
+    url: https://nshe.wd1.myworkdayjobs.com/UNR-external
+    name: University of Nevada-Reno jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Nevada-Reno
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: texas-a-m-university-college-station-workday
+    type: workday
+    parser: workday
+    url: https://tamus.wd1.myworkdayjobs.com/TAMU_External
+    name: Texas A & M University-College Station jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Texas A & M University-College Station
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: william-mary-workday
+    type: workday
+    parser: workday
+    url: https://williammary.wd12.myworkdayjobs.com/WM
+    name: William & Mary jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: William & Mary
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist

@@ -370,6 +370,33 @@ def _source_allows(source: SourceConfig, *values: object) -> bool:
     )
 
 
+_WORKDAY_DETAIL_MATCH_TITLE_RE = re.compile(
+    r"\b(?:"
+    r"professor|faculty|lecturer|instructor|postdoc(?:toral)?|fellow|"
+    r"scientist|scholar|research\s+"
+    r"(?:scientist|associate|assistant|engineer|fellow|specialist|professor|scholar)"
+    r")\b",
+    flags=re.IGNORECASE,
+)
+
+
+def _workday_source_allows(source: SourceConfig, job: JobPosting) -> bool:
+    summary_values = (
+        job.title,
+        job.institution,
+        job.location,
+        job.department,
+        job.url,
+    )
+    if not source.include_patterns:
+        return _source_allows(source, *summary_values, job.description)
+    if _source_allows(source, *summary_values):
+        return True
+    if not _WORKDAY_DETAIL_MATCH_TITLE_RE.search(job.title):
+        return False
+    return _source_allows(source, *summary_values, job.description)
+
+
 def _country_from_jobposting_detail(detail: dict, source: SourceConfig) -> str:
     address = _address_from_jobposting(detail)
     country = address.get("addressCountry") if isinstance(address.get("addressCountry"), str) else ""
@@ -1081,11 +1108,6 @@ def poll_workday(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[Job
             if not isinstance(listing, dict):
                 continue
             external_path = listing.get("externalPath")
-            title = listing.get("title")
-            location = listing.get("locationsText")
-            public_url = _workday_public_url(source, external_path) if isinstance(external_path, str) else source.url
-            if not _source_allows(source, title, location, public_url):
-                continue
             detail = {}
             if isinstance(external_path, str) and external_path.strip():
                 try:
@@ -1093,7 +1115,7 @@ def poll_workday(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[Job
                 except Exception:
                     detail = {}
             job = _workday_job_from_detail(source, listing, detail)
-            if _source_allows(source, job.title, job.location, job.url, job.description):
+            if _workday_source_allows(source, job):
                 yield enrich_job(job)
         offset += len(postings)
 

@@ -217,6 +217,47 @@ sources:
     assert "Assistant Manager-Facilities" in saved.read_text(encoding="utf-8")
 
 
+def test_cli_poll_limit_does_not_advance_source_past_limit(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(
+        """
+sources:
+  - id: fake
+    type: rss
+    url: https://example.edu/feed.xml
+""",
+        encoding="utf-8",
+    )
+    incoming = JobPosting(
+        job_id="Candidate",
+        title="Assistant Professor of Climate Science",
+        institution="Example University",
+        country="US",
+        url="https://example.edu/jobs/1",
+        source="fake",
+        external_id="1",
+    )
+
+    def poll_source(source):
+        yield incoming
+        raise AssertionError("source was advanced past --limit")
+
+    monkeypatch.setattr("prospect.sources.poll_source", poll_source)
+
+    rc = cli.main([
+        "poll",
+        "--sources", str(sources),
+        "--limit", "1",
+        "--dry-run",
+        "--screen-backend", "none",
+        "--topic-backend", "none",
+    ])
+
+    assert rc == 0
+
+
 def test_cli_poll_stores_llm_topic_verdict(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
     monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))

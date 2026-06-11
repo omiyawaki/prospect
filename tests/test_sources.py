@@ -546,7 +546,7 @@ def test_poll_source_dispatches_workday_and_fetches_detail(monkeypatch):
     assert job.description == "Research and teaching in climate dynamics."
 
 
-def test_workday_filters_listing_before_detail_fetch(monkeypatch):
+def test_workday_filters_after_detail_fetch(monkeypatch):
     source = SourceConfig(
         id="usnh-workday",
         type="workday",
@@ -559,19 +559,69 @@ def test_workday_filters_listing_before_detail_fetch(monkeypatch):
 
     def fetch_json(url, timeout=30.0, payload=None):
         seen.append(url)
-        return {
-            "total": 1,
-            "jobPostings": [{
-                "title": "Parking Coordinator",
-                "externalPath": "/job/Durham/Parking-Coordinator_JR1",
-                "locationsText": "Durham, NH",
-            }],
-        }
+        if url == "https://usnh.wd5.myworkdayjobs.com/wday/cxs/usnh/Careers/jobs":
+            return {
+                "total": 3,
+                "jobPostings": [
+                    {
+                        "title": "Assistant Professor",
+                        "externalPath": "/job/Durham/Assistant-Professor_JR1",
+                        "locationsText": "Durham, NH",
+                    },
+                    {
+                        "title": "Parking Coordinator",
+                        "externalPath": "/job/Durham/Parking-Coordinator_JR2",
+                        "locationsText": "Durham, NH",
+                    },
+                    {
+                        "title": "Medical Assistant",
+                        "externalPath": "/job/Durham/Medical-Assistant_JR3",
+                        "locationsText": "Durham, NH",
+                    },
+                ],
+            }
+        if url.endswith("/job/Durham/Assistant-Professor_JR1"):
+            return {
+                "jobPostingInfo": {
+                    "title": "Assistant Professor",
+                    "jobDescription": "<p>Research and teaching in climate dynamics.</p>",
+                    "location": "Durham, NH",
+                    "jobReqId": "JR1",
+                },
+            }
+        if url.endswith("/job/Durham/Parking-Coordinator_JR2"):
+            return {
+                "jobPostingInfo": {
+                    "title": "Parking Coordinator",
+                    "jobDescription": "<p>Manage campus parking logistics.</p>",
+                    "location": "Durham, NH",
+                    "jobReqId": "JR2",
+                },
+            }
+        if url.endswith("/job/Durham/Medical-Assistant_JR3"):
+            return {
+                "jobPostingInfo": {
+                    "title": "Medical Assistant",
+                    "jobDescription": "<p>Support clinic operations in an inclusive climate.</p>",
+                    "location": "Durham, NH",
+                    "jobReqId": "JR3",
+                },
+            }
+        raise AssertionError(f"unexpected URL: {url}")
 
     monkeypatch.setattr("prospect.sources._fetch_json", fetch_json)
 
-    assert list(poll_source(source)) == []
-    assert seen == ["https://usnh.wd5.myworkdayjobs.com/wday/cxs/usnh/Careers/jobs"]
+    jobs = list(poll_source(source))
+
+    [job] = jobs
+    assert job.title == "Assistant Professor"
+    assert job.external_id == "JR1"
+    assert seen == [
+        "https://usnh.wd5.myworkdayjobs.com/wday/cxs/usnh/Careers/jobs",
+        "https://usnh.wd5.myworkdayjobs.com/wday/cxs/usnh/Careers/job/Durham/Assistant-Professor_JR1",
+        "https://usnh.wd5.myworkdayjobs.com/wday/cxs/usnh/Careers/job/Durham/Parking-Coordinator_JR2",
+        "https://usnh.wd5.myworkdayjobs.com/wday/cxs/usnh/Careers/job/Durham/Medical-Assistant_JR3",
+    ]
 
 
 def test_poll_source_dispatches_jobposting_sitemap(monkeypatch):

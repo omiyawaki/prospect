@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import os
 import re
@@ -528,9 +529,10 @@ def cmd_poll(args: argparse.Namespace) -> int:
     filter_errors = 0
     for source in sources:
         polled = True
-        for n, job in enumerate(poll_source(source)):
-            if args.limit and n >= args.limit:
-                break
+        jobs = poll_source(source)
+        if args.limit:
+            jobs = itertools.islice(jobs, args.limit)
+        for job in jobs:
             year = job.posted_at.year if job.posted_at else date.today().year
             job.job_id = disambiguate(
                 generate(job.institution, year, job.title),

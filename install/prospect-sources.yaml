@@ -1227,6 +1227,20 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: university-of-vermont-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://www.uvmjobs.com/postings/all_jobs
+    name: University of Vermont jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Vermont
+    default_location: Burlington, VT
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: baylor-university-oracle
     type: oracle_cloud
     parser: oracle_cloud

@@ -29,6 +29,40 @@ sources:
     assert source.parser == "agu_madgex"
 
 
+def test_load_sources_reads_expanded_source_defaults(tmp_path: Path):
+    path = tmp_path / "sources.yaml"
+    path.write_text(
+        """
+sources:
+  - id: usnh-workday
+    type: workday
+    parser: workday
+    url: https://usnh.wd5.myworkdayjobs.com/en-US/Careers
+    name: University System of New Hampshire
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of New Hampshire
+    default_location: Durham, NH
+    default_department: Earth Sciences
+    search_text: climate
+    include_patterns:
+      - faculty|postdoc
+    exclude_patterns:
+      - adjunct
+""",
+        encoding="utf-8",
+    )
+
+    [source] = load_sources(path)
+
+    assert source.default_institution == "University of New Hampshire"
+    assert source.default_location == "Durham, NH"
+    assert source.default_department == "Earth Sciences"
+    assert source.search_text == "climate"
+    assert source.include_patterns == ["faculty|postdoc"]
+    assert source.exclude_patterns == ["adjunct"]
+
+
 def test_agu_parser_splits_institution_from_title():
     source = SourceConfig(
         id="agu-us",
@@ -442,3 +476,169 @@ def test_columbia_pageup_sitemap_uses_readable_slug_title_without_detail(monkeyp
     [job] = list(poll_source(source))
 
     assert job.title == "Assistant Manager Facilities"
+
+
+def test_poll_source_dispatches_workday_and_fetches_detail(monkeypatch):
+    source = SourceConfig(
+        id="usnh-workday",
+        type="workday",
+        parser="workday",
+        url="https://usnh.wd5.myworkdayjobs.com/en-US/Careers",
+        name="University System of New Hampshire",
+        default_institution="University of New Hampshire",
+        default_institution_kind="r1",
+    )
+    seen = []
+
+    def fetch_json(url, timeout=30.0, payload=None):
+        seen.append((url, payload))
+        if url == "https://usnh.wd5.myworkdayjobs.com/wday/cxs/usnh/Careers/jobs":
+            return {
+                "total": 1,
+                "jobPostings": [{
+                    "title": "Assistant Professor of Climate Dynamics",
+                    "externalPath": "/job/University-of-New-Hampshire--Main-Campus/Assistant-Professor_JR1234",
+                    "timeType": "Full time",
+                    "locationsText": "University of New Hampshire - Main Campus",
+                    "bulletFields": ["JR1234"],
+                }],
+            }
+        if url == (
+            "https://usnh.wd5.myworkdayjobs.com/wday/cxs/usnh/Careers/"
+            "job/University-of-New-Hampshire--Main-Campus/Assistant-Professor_JR1234"
+        ):
+            return {
+                "jobPostingInfo": {
+                    "title": "Assistant Professor of Climate Dynamics",
+                    "jobDescription": "<p>Research and teaching in climate dynamics.</p>",
+                    "location": "University of New Hampshire - Main Campus",
+                    "startDate": "2026-06-01",
+                    "timeType": "Full time",
+                    "jobReqId": "JR1234",
+                    "externalUrl": (
+                        "https://usnh.wd5.myworkdayjobs.com/en-US/Careers/"
+                        "job/University-of-New-Hampshire--Main-Campus/Assistant-Professor_JR1234"
+                    ),
+                    "country": {"descriptor": "United States of America", "alpha2Code": "US"},
+                },
+            }
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr("prospect.sources._fetch_json", fetch_json)
+
+    [job] = list(poll_source(source))
+
+    assert seen[0][1] == {
+        "appliedFacets": {},
+        "limit": 20,
+        "offset": 0,
+        "searchText": "",
+    }
+    assert job.title == "Assistant Professor of Climate Dynamics"
+    assert job.institution == "University of New Hampshire"
+    assert job.location == "University of New Hampshire - Main Campus"
+    assert job.appointment_type == "Full time"
+    assert job.institution_kind == "r1"
+    assert job.country == "US"
+    assert job.external_id == "JR1234"
+    assert job.posted_at.isoformat() == "2026-06-01"
+    assert job.description == "Research and teaching in climate dynamics."
+
+
+def test_workday_filters_listing_before_detail_fetch(monkeypatch):
+    source = SourceConfig(
+        id="usnh-workday",
+        type="workday",
+        parser="workday",
+        url="https://usnh.wd5.myworkdayjobs.com/Careers",
+        default_institution="University of New Hampshire",
+        include_patterns=["climate"],
+    )
+    seen = []
+
+    def fetch_json(url, timeout=30.0, payload=None):
+        seen.append(url)
+        return {
+            "total": 1,
+            "jobPostings": [{
+                "title": "Parking Coordinator",
+                "externalPath": "/job/Durham/Parking-Coordinator_JR1",
+                "locationsText": "Durham, NH",
+            }],
+        }
+
+    monkeypatch.setattr("prospect.sources._fetch_json", fetch_json)
+
+    assert list(poll_source(source)) == []
+    assert seen == ["https://usnh.wd5.myworkdayjobs.com/wday/cxs/usnh/Careers/jobs"]
+
+
+def test_poll_source_dispatches_jobposting_sitemap(monkeypatch):
+    source = SourceConfig(
+        id="example-sitemap",
+        type="sitemap",
+        parser="jobposting_jsonld",
+        url="https://example.edu/sitemap.xml",
+        default_country="US",
+        default_institution_kind="slac",
+        default_institution="Example College",
+        include_patterns=["jobs"],
+    )
+    public_url = "https://example.edu/jobs/assistant-professor-climate"
+    sitemap = f"""
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>{public_url}</loc></url>
+  <url><loc>https://example.edu/news/story</loc></url>
+</urlset>
+"""
+    detail = """
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {"@type": "Organization", "name": "Example College"},
+    {
+      "@type": ["JobPosting"],
+      "title": "Assistant Professor of Climate Science",
+      "description": "<p>Teach climate science and advise students.</p>",
+      "datePosted": "2026-05-20",
+      "validThrough": "2026-10-01",
+      "employmentType": "FULL_TIME",
+      "identifier": {"value": "FAC-9"},
+      "hiringOrganization": {"name": "Example College"},
+      "jobLocation": {
+        "@type": "Place",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Exampletown",
+          "addressRegion": "MA",
+          "addressCountry": "US"
+        }
+      }
+    }
+  ]
+}
+</script>
+"""
+
+    def fetch_text(url, timeout=30.0):
+        if url == source.url:
+            return sitemap
+        if url == public_url:
+            return detail
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr("prospect.sources._fetch_text", fetch_text)
+
+    [job] = list(poll_source(source))
+
+    assert job.title == "Assistant Professor of Climate Science"
+    assert job.institution == "Example College"
+    assert job.location == "Exampletown, MA, US"
+    assert job.appointment_type == "Full Time"
+    assert job.institution_kind == "slac"
+    assert job.country == "US"
+    assert job.external_id == "FAC-9"
+    assert job.posted_at.isoformat() == "2026-05-20"
+    assert job.deadline.isoformat() == "2026-10-01"
+    assert job.description == "Teach climate science and advise students."

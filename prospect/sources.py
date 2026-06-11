@@ -8,7 +8,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from email.utils import parsedate_to_datetime
 from html import unescape
@@ -59,6 +59,12 @@ class SourceConfig:
     name: str = ""
     default_country: str = "US"
     default_institution_kind: str = "unknown"
+    default_institution: str = ""
+    default_location: str = ""
+    default_department: str = ""
+    include_patterns: list[str] = field(default_factory=list)
+    exclude_patterns: list[str] = field(default_factory=list)
+    search_text: str = ""
 
 
 def _yaml() -> YAML:
@@ -79,6 +85,12 @@ def load_sources(path: Path | str) -> list[SourceConfig]:
             name=raw.get("name") or raw["id"],
             default_country=raw.get("default_country") or "US",
             default_institution_kind=raw.get("default_institution_kind") or "unknown",
+            default_institution=raw.get("default_institution") or "",
+            default_location=raw.get("default_location") or "",
+            default_department=raw.get("default_department") or "",
+            include_patterns=list(raw.get("include_patterns") or []),
+            exclude_patterns=list(raw.get("exclude_patterns") or []),
+            search_text=raw.get("search_text") or "",
         ))
     return sources
 
@@ -344,6 +356,94 @@ def _fetch_text(url: str, *, timeout: float = 30.0) -> str:
     return body.decode(charset, errors="replace")
 
 
+def _source_allows(source: SourceConfig, *values: object) -> bool:
+    haystack = "\n".join(str(value or "") for value in values)
+    if source.include_patterns and not any(
+        re.search(pattern, haystack, flags=re.IGNORECASE)
+        for pattern in source.include_patterns
+    ):
+        return False
+    return not any(
+        re.search(pattern, haystack, flags=re.IGNORECASE)
+        for pattern in source.exclude_patterns
+    )
+
+
+def _country_from_jobposting_detail(detail: dict, source: SourceConfig) -> str:
+    address = _address_from_jobposting(detail)
+    country = address.get("addressCountry") if isinstance(address.get("addressCountry"), str) else ""
+    if country in {"US", "JP"}:
+        return country
+    if country.upper() in {"US", "JP"}:
+        return country.upper()
+    descriptor = detail.get("country")
+    if isinstance(descriptor, dict):
+        alpha2 = descriptor.get("alpha2Code")
+        if isinstance(alpha2, str) and alpha2.upper() in {"US", "JP"}:
+            return alpha2.upper()
+        raw = descriptor.get("descriptor")
+        if isinstance(raw, str):
+            guessed = _country_code_from_text(raw)
+            if guessed:
+                return guessed
+    return source.default_country
+
+
+def _hiring_organization(detail: dict, source: SourceConfig) -> str:
+    hiring = detail.get("hiringOrganization")
+    if isinstance(hiring, dict):
+        name = hiring.get("name")
+        if isinstance(name, str) and name.strip():
+            return _clean_text(name)
+    if isinstance(hiring, str) and hiring.strip():
+        return _clean_text(hiring)
+    return source.default_institution or source.name or source.id
+
+
+def _jobposting_location(detail: dict, source: SourceConfig) -> str:
+    address = _address_from_jobposting(detail)
+    parts = [
+        address.get("addressLocality"),
+        address.get("addressRegion"),
+        address.get("addressCountry"),
+    ]
+    location = ", ".join(str(part) for part in parts if isinstance(part, str) and part.strip())
+    return location or source.default_location
+
+
+def _job_from_jobposting_json_ld(
+    public_url: str,
+    source: SourceConfig,
+    detail: dict,
+) -> JobPosting:
+    title = detail.get("title") if isinstance(detail.get("title"), str) else ""
+    description = detail.get("description") if isinstance(detail.get("description"), str) else ""
+    identifier = detail.get("identifier")
+    external_id = None
+    if isinstance(identifier, dict) and identifier.get("value"):
+        external_id = str(identifier["value"])
+    elif isinstance(identifier, str) and identifier.strip():
+        external_id = identifier.strip()
+
+    return JobPosting(
+        job_id="Candidate",
+        title=_clean_text(title) or _pageup_title_from_url(public_url),
+        institution=_hiring_organization(detail, source),
+        country=_country_from_jobposting_detail(detail, source),
+        location=_jobposting_location(detail, source),
+        department=source.default_department or None,
+        appointment_type=_employment_type_label(detail.get("employmentType")),
+        institution_kind=source.default_institution_kind,
+        url=public_url,
+        source=source.id,
+        external_id=external_id or _pageup_external_id(public_url),
+        posted_at=_iso_date(detail.get("datePosted") if isinstance(detail.get("datePosted"), str) else None),
+        deadline=_iso_date(detail.get("validThrough") if isinstance(detail.get("validThrough"), str) else None),
+        description=_strip_html(description) if description else None,
+        source_fetched_at=date.today(),
+    )
+
+
 def poll_rss(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
     import feedparser
 
@@ -488,6 +588,27 @@ def _pageup_title_from_url(url: str) -> str:
     return _clean_text(slug.replace("-", " ").title())
 
 
+def _iter_json_ld_items(payload: object) -> Iterator[dict]:
+    if isinstance(payload, dict):
+        graph = payload.get("@graph")
+        if isinstance(graph, list):
+            for item in graph:
+                yield from _iter_json_ld_items(item)
+        yield payload
+    elif isinstance(payload, list):
+        for item in payload:
+            yield from _iter_json_ld_items(item)
+
+
+def _is_jobposting_json_ld(item: dict) -> bool:
+    raw_type = item.get("@type")
+    if isinstance(raw_type, str):
+        return raw_type == "JobPosting"
+    if isinstance(raw_type, list):
+        return "JobPosting" in raw_type
+    return False
+
+
 def _jobposting_json_ld(detail_html: str) -> Optional[dict]:
     parser = _JSONLDParser()
     parser.feed(detail_html)
@@ -496,9 +617,8 @@ def _jobposting_json_ld(detail_html: str) -> Optional[dict]:
             payload = json.loads(script)
         except json.JSONDecodeError:
             continue
-        items = payload if isinstance(payload, list) else [payload]
-        for item in items:
-            if isinstance(item, dict) and item.get("@type") == "JobPosting":
+        for item in _iter_json_ld_items(payload):
+            if _is_jobposting_json_ld(item):
                 return item
     return None
 
@@ -685,6 +805,228 @@ def poll_columbia_pageup_sitemap(
         yield _columbia_pageup_job_from_detail(public_url, source, detail_html)
 
 
+def _fetch_json(
+    url: str,
+    *,
+    timeout: float = 30.0,
+    payload: Optional[dict] = None,
+) -> dict:
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    method = "POST" if payload is not None else "GET"
+    req = urllib.request.Request(
+        url,
+        data=data,
+        method=method,
+        headers={
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "User-Agent": "Mozilla/5.0 prospect/0.1 academic job tracker",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        body = response.read()
+        charset = response.headers.get_content_charset() or "utf-8"
+    parsed = json.loads(body.decode(charset, errors="replace"))
+    return parsed if isinstance(parsed, dict) else {}
+
+
+def _workday_parts(source_url: str) -> tuple[str, str, str, str]:
+    parsed = urllib.parse.urlparse(source_url)
+    if not parsed.scheme or not parsed.netloc:
+        raise ValueError(f"invalid Workday URL: {source_url!r}")
+    tenant = parsed.netloc.split(".", 1)[0]
+    segments = [segment for segment in parsed.path.split("/") if segment]
+    if segments and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", segments[0]):
+        segments = segments[1:]
+    if not segments:
+        raise ValueError(f"Workday URL must include a career site path: {source_url!r}")
+    site = segments[0]
+    return parsed.scheme, parsed.netloc, tenant, site
+
+
+def _workday_public_base(source_url: str) -> str:
+    parsed = urllib.parse.urlparse(source_url)
+    segments = [segment for segment in parsed.path.split("/") if segment]
+    if segments and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", segments[0]):
+        base_segments = segments[:2]
+    else:
+        base_segments = segments[:1]
+    path = "/" + "/".join(base_segments)
+    return urllib.parse.urlunparse((parsed.scheme, parsed.netloc, path.rstrip("/") + "/", "", "", ""))
+
+
+def _workday_api_base(source: SourceConfig) -> str:
+    scheme, netloc, tenant, site = _workday_parts(source.url)
+    return urllib.parse.urlunparse((scheme, netloc, f"/wday/cxs/{tenant}/{site}", "", "", ""))
+
+
+def _workday_public_url(source: SourceConfig, external_path: str) -> str:
+    return urllib.parse.urljoin(_workday_public_base(source.url), external_path.lstrip("/"))
+
+
+def _workday_detail_url(source: SourceConfig, external_path: str) -> str:
+    return urllib.parse.urljoin(_workday_api_base(source) + "/", external_path.lstrip("/"))
+
+
+def _workday_country(info: dict, source: SourceConfig) -> str:
+    country = info.get("country")
+    if isinstance(country, dict):
+        alpha2 = country.get("alpha2Code")
+        if isinstance(alpha2, str) and alpha2.upper() in {"US", "JP"}:
+            return alpha2.upper()
+        descriptor = country.get("descriptor")
+        if isinstance(descriptor, str):
+            guessed = _country_code_from_text(descriptor)
+            if guessed:
+                return guessed
+    requisition_location = info.get("jobRequisitionLocation")
+    if isinstance(requisition_location, dict):
+        country = requisition_location.get("country")
+        if isinstance(country, dict):
+            alpha2 = country.get("alpha2Code")
+            if isinstance(alpha2, str) and alpha2.upper() in {"US", "JP"}:
+                return alpha2.upper()
+            descriptor = country.get("descriptor")
+            if isinstance(descriptor, str):
+                guessed = _country_code_from_text(descriptor)
+                if guessed:
+                    return guessed
+    return source.default_country
+
+
+def _workday_external_id(info: dict, listing: dict, public_url: str) -> str:
+    for key in ("jobReqId", "jobPostingId", "id"):
+        value = info.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    bullet_fields = listing.get("bulletFields")
+    if isinstance(bullet_fields, list):
+        for value in bullet_fields:
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+    external_path = listing.get("externalPath")
+    if isinstance(external_path, str) and external_path.strip():
+        return external_path.strip()
+    return _pageup_external_id(public_url)
+
+
+def _workday_job_from_detail(
+    source: SourceConfig,
+    listing: dict,
+    detail: dict,
+) -> JobPosting:
+    info = detail.get("jobPostingInfo")
+    info = info if isinstance(info, dict) else {}
+    external_path = listing.get("externalPath") if isinstance(listing.get("externalPath"), str) else ""
+    public_url = (
+        info.get("externalUrl")
+        if isinstance(info.get("externalUrl"), str) and info.get("externalUrl")
+        else _workday_public_url(source, external_path)
+    )
+    description = info.get("jobDescription")
+    title = info.get("title") if isinstance(info.get("title"), str) else listing.get("title")
+    location = (
+        info.get("location")
+        if isinstance(info.get("location"), str) and info.get("location").strip()
+        else listing.get("locationsText")
+    )
+    return JobPosting(
+        job_id="Candidate",
+        title=_clean_text(title) if isinstance(title, str) and title.strip() else "(untitled job)",
+        institution=source.default_institution or source.name or source.id,
+        country=_workday_country(info, source),
+        location=_clean_text(location) if isinstance(location, str) and location.strip() else source.default_location,
+        department=source.default_department or None,
+        appointment_type=info.get("timeType") if isinstance(info.get("timeType"), str) else None,
+        institution_kind=source.default_institution_kind,
+        url=public_url,
+        source=source.id,
+        external_id=_workday_external_id(info, listing, public_url),
+        posted_at=_iso_date(info.get("startDate") if isinstance(info.get("startDate"), str) else None),
+        description=_strip_html(description) if isinstance(description, str) and description.strip() else None,
+        source_fetched_at=date.today(),
+    )
+
+
+def poll_workday(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
+    api_base = _workday_api_base(source)
+    offset = 0
+    page_size = 20
+    total: Optional[int] = None
+    while total is None or offset < total:
+        payload = {
+            "appliedFacets": {},
+            "limit": page_size,
+            "offset": offset,
+            "searchText": source.search_text,
+        }
+        page = _fetch_json(f"{api_base}/jobs", timeout=timeout, payload=payload)
+        postings = page.get("jobPostings") or []
+        if not isinstance(postings, list) or not postings:
+            return
+        total_raw = page.get("total")
+        total = total_raw if isinstance(total_raw, int) else offset + len(postings)
+        for listing in postings:
+            if not isinstance(listing, dict):
+                continue
+            external_path = listing.get("externalPath")
+            title = listing.get("title")
+            location = listing.get("locationsText")
+            public_url = _workday_public_url(source, external_path) if isinstance(external_path, str) else source.url
+            if not _source_allows(source, title, location, public_url):
+                continue
+            detail = {}
+            if isinstance(external_path, str) and external_path.strip():
+                try:
+                    detail = _fetch_json(_workday_detail_url(source, external_path), timeout=timeout)
+                except Exception:
+                    detail = {}
+            job = _workday_job_from_detail(source, listing, detail)
+            if _source_allows(source, job.title, job.location, job.url, job.description):
+                yield job
+        offset += len(postings)
+
+
+def _sitemap_locs_recursive(
+    url: str,
+    *,
+    timeout: float = 30.0,
+    depth: int = 0,
+    max_depth: int = 1,
+) -> list[str]:
+    text = _fetch_text(url, timeout=timeout)
+    root = ET.fromstring(text)
+    root_name = root.tag.rsplit("}", 1)[-1]
+    locs = _sitemap_locs(text)
+    if root_name != "sitemapindex" or depth >= max_depth:
+        return locs
+    nested: list[str] = []
+    for loc in locs:
+        nested.extend(_sitemap_locs_recursive(
+            loc,
+            timeout=timeout,
+            depth=depth + 1,
+            max_depth=max_depth,
+        ))
+    return nested
+
+
+def poll_jobposting_sitemap(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
+    for public_url in _sitemap_locs_recursive(source.url, timeout=timeout):
+        if not _source_allows(source, public_url):
+            continue
+        try:
+            detail_html = _fetch_text(public_url, timeout=timeout)
+        except Exception:
+            continue
+        detail = _jobposting_json_ld(detail_html)
+        if not detail:
+            continue
+        job = _job_from_jobposting_json_ld(public_url, source, detail)
+        if _source_allows(source, job.title, job.institution, job.location, job.url, job.description):
+            yield job
+
+
 def poll_source(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
     if source.type == "rss":
         if timeout == 30.0:
@@ -697,5 +1039,11 @@ def poll_source(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobP
         return
     if source.type == "html" and source.parser == "columbia_pageup_sitemap":
         yield from poll_columbia_pageup_sitemap(source, timeout=timeout)
+        return
+    if source.type == "workday" and source.parser == "workday":
+        yield from poll_workday(source, timeout=timeout)
+        return
+    if source.type == "sitemap" and source.parser == "jobposting_jsonld":
+        yield from poll_jobposting_sitemap(source, timeout=timeout)
         return
     raise ValueError(f"unsupported source type/parser {source.type!r}/{source.parser!r}: {source.id}")

@@ -9,6 +9,7 @@ from prospect.sources import (
     parse_columbia_pageup_jobs,
     parse_jamstec_jobs,
     parse_official_link_jobs,
+    parse_pageup_listing_jobs,
     poll_entries,
     poll_source,
 )
@@ -545,6 +546,118 @@ def test_columbia_pageup_sitemap_uses_readable_slug_title_without_detail(monkeyp
     [job] = list(poll_source(source))
 
     assert job.title == "Assistant Manager Facilities"
+
+
+def test_parse_pageup_listing_uses_source_defaults_and_filters():
+    source = SourceConfig(
+        id="kenyon-pageup",
+        type="html",
+        parser="pageup_listing",
+        url="https://careers.pageuppeople.com/695/cw/en-us/listing/",
+        default_country="US",
+        default_institution_kind="slac",
+        default_institution="Kenyon College",
+        default_location="Gambier, OH",
+        include_patterns=["climate"],
+        exclude_patterns=["parking"],
+    )
+    html = """
+<tbody id="search-results-content">
+  <tr>
+    <td>
+      <a class="job-link" href="/695/cw/en-us/job/493331/assistant-professor-of-climate-dynamics">
+        Assistant Professor of Climate Dynamics
+      </a>
+    </td>
+    <td><span class="location">Gambier, OH</span></td>
+    <td class="closing-date">Jul 10 2026</td>
+  </tr>
+  <tr class="summary">
+    <td colspan="3">Research and teaching in climate dynamics.</td>
+  </tr>
+  <tr>
+    <td>
+      <a class="job-link" href="/695/cw/en-us/job/493332/parking-coordinator">
+        Parking Coordinator
+      </a>
+    </td>
+    <td><span class="location">Gambier, OH</span></td>
+    <td class="closing-date">Aug 1 2026</td>
+  </tr>
+  <tr class="summary">
+    <td colspan="3">Coordinate campus climate survey logistics.</td>
+  </tr>
+</tbody>
+"""
+
+    [job] = list(parse_pageup_listing_jobs(html, source))
+
+    assert job.title == "Assistant Professor of Climate Dynamics"
+    assert job.institution == "Kenyon College"
+    assert job.country == "US"
+    assert job.location == "Gambier, OH"
+    assert job.institution_kind == "slac"
+    assert job.url == (
+        "https://careers.pageuppeople.com/695/cw/en-us/job/493331/"
+        "assistant-professor-of-climate-dynamics"
+    )
+    assert job.external_id == "assistant-professor-of-climate-dynamics"
+    assert job.deadline.isoformat() == "2026-07-10"
+    assert job.description == "Research and teaching in climate dynamics."
+
+
+def test_poll_source_dispatches_pageup_listing_and_paginates(monkeypatch):
+    source = SourceConfig(
+        id="udel-pageup",
+        type="html",
+        parser="pageup_listing",
+        url="https://careers.udel.edu/en-us/listing/",
+        default_country="US",
+        default_institution_kind="r1",
+        default_institution="University of Delaware",
+        include_patterns=["climate|ocean"],
+    )
+    page1 = """
+<tbody id="search-results-content">
+  <tr>
+    <td><a class="job-link" href="/en-us/job/503285/research-scientist">Research Scientist</a></td>
+    <td><span class="location">Newark, DE</span></td>
+    <td class="closing-date"></td>
+  </tr>
+  <tr class="summary"><td colspan="3">Ocean and climate observations.</td></tr>
+</tbody>
+<a href="/en-us/listing/?page=2&page-items=20" class="more-link button">More Jobs</a>
+"""
+    page2 = """
+<tbody id="search-results-content">
+  <tr>
+    <td><a class="job-link" href="/en-us/job/503286/project-scientist">Project Scientist</a></td>
+    <td><span class="location">Lewes, DE</span></td>
+    <td class="closing-date">Jul 31 2026</td>
+  </tr>
+  <tr class="summary"><td colspan="3">Coastal climate impacts.</td></tr>
+</tbody>
+"""
+    seen = []
+
+    def fetch_text(url, timeout=30.0):
+        seen.append(url)
+        if url == source.url:
+            return page1
+        if url == "https://careers.udel.edu/en-us/listing/?page=2&page-items=20":
+            return page2
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr("prospect.sources._fetch_text", fetch_text)
+
+    jobs = list(poll_source(source))
+
+    assert seen == [
+        "https://careers.udel.edu/en-us/listing/",
+        "https://careers.udel.edu/en-us/listing/?page=2&page-items=20",
+    ]
+    assert [job.title for job in jobs] == ["Research Scientist", "Project Scientist"]
+    assert jobs[1].deadline.isoformat() == "2026-07-31"
 
 
 def test_poll_source_dispatches_workday_and_fetches_detail(monkeypatch):

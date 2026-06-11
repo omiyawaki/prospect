@@ -155,6 +155,18 @@ def _slash_date(raw: str | None) -> Optional[date]:
         return None
 
 
+def _pageup_date(raw: str | None) -> Optional[date]:
+    if not raw:
+        return None
+    text = _clean_text(raw).replace(",", "")
+    for fmt in ("%b %d %Y", "%B %d %Y", "%d %b %Y", "%d %B %Y"):
+        try:
+            return datetime.strptime(text, fmt).date()
+        except ValueError:
+            continue
+    return _iso_date(text)
+
+
 def _first_bold_text(raw: str) -> str:
     match = re.search(r"<b[^>]*>(.*?)</b>", raw, flags=re.IGNORECASE | re.DOTALL)
     if not match:
@@ -599,6 +611,103 @@ class _PageUpSearchParser(HTMLParser):
         self._row.setdefault(field, []).append(value)
 
 
+class _PageUpListingParser(HTMLParser):
+    def __init__(self, base_url: str):
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.rows: list[dict[str, str]] = []
+        self.next_url = ""
+        self._in_results = False
+        self._row: Optional[dict[str, str]] = None
+        self._last_row: Optional[dict[str, str]] = None
+        self._in_link = False
+        self._link_parts: list[str] = []
+        self._in_location = False
+        self._location_parts: list[str] = []
+        self._in_closing = False
+        self._closing_parts: list[str] = []
+        self._in_summary = False
+        self._summary_parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
+        attrs_dict = {key: value or "" for key, value in attrs}
+        classes = set(attrs_dict.get("class", "").split())
+        if tag == "tbody" and attrs_dict.get("id") == "search-results-content":
+            self._in_results = True
+            return
+        if tag == "a" and "more-link" in classes and attrs_dict.get("href"):
+            self.next_url = urllib.parse.urljoin(self.base_url, attrs_dict["href"])
+            return
+        if not self._in_results:
+            return
+        if tag == "tr" and "summary" in classes:
+            self._in_summary = True
+            self._summary_parts = []
+            return
+        if tag == "a" and "job-link" in classes and attrs_dict.get("href"):
+            self._row = {"url": urllib.parse.urljoin(self.base_url, attrs_dict["href"])}
+            self._in_link = True
+            self._link_parts = []
+            return
+        if self._row is None:
+            return
+        if tag == "span" and "location" in classes:
+            self._in_location = True
+            self._location_parts = []
+            return
+        if tag == "td" and "closing-date" in classes:
+            self._in_closing = True
+            self._closing_parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self._in_link:
+            self._link_parts.append(data)
+        if self._in_location:
+            self._location_parts.append(data)
+        if self._in_closing:
+            self._closing_parts.append(data)
+        if self._in_summary:
+            self._summary_parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "tbody" and self._in_results:
+            self._in_results = False
+            return
+        if tag == "a" and self._in_link and self._row is not None:
+            self._row["title"] = _clean_text(" ".join(self._link_parts))
+            self._in_link = False
+            self._link_parts = []
+            return
+        if tag == "span" and self._in_location and self._row is not None:
+            self._row["location"] = _clean_text(" ".join(self._location_parts))
+            self._in_location = False
+            self._location_parts = []
+            return
+        if tag == "td" and self._in_closing and self._row is not None:
+            self._row["closing_date"] = _clean_text(" ".join(self._closing_parts))
+            self._in_closing = False
+            self._closing_parts = []
+            return
+        if tag == "tr" and self._in_summary:
+            summary = _clean_text(" ".join(self._summary_parts))
+            if summary and self._last_row is not None:
+                self._last_row["summary"] = summary
+            self._in_summary = False
+            self._summary_parts = []
+            return
+        if tag == "tr" and self._row is not None:
+            if self._row.get("title") and self._row.get("url"):
+                self.rows.append(self._row)
+                self._last_row = self._row
+            self._row = None
+            self._in_link = False
+            self._in_location = False
+            self._in_closing = False
+            self._link_parts = []
+            self._location_parts = []
+            self._closing_parts = []
+
+
 class _JSONLDParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=False)
@@ -917,6 +1026,53 @@ def parse_columbia_pageup_jobs(
         if detail_html_by_url and url in detail_html_by_url:
             _apply_columbia_pageup_detail(job, detail_html_by_url[url])
         yield enrich_job(job)
+
+
+def _pageup_listing_job_from_row(row: dict[str, str], source: SourceConfig) -> JobPosting:
+    return enrich_job(JobPosting(
+        job_id="Candidate",
+        title=row["title"],
+        institution=source.default_institution or source.name or source.id,
+        country=source.default_country,
+        location=row.get("location") or source.default_location,
+        department=source.default_department or None,
+        institution_kind=source.default_institution_kind,
+        url=row.get("url") or source.url,
+        source=source.id,
+        external_id=_pageup_external_id(row.get("url") or source.url),
+        deadline=_pageup_date(row.get("closing_date")),
+        description=row.get("summary") or None,
+        source_fetched_at=date.today(),
+    ))
+
+
+def parse_pageup_listing_jobs(html: str, source: SourceConfig) -> Iterator[JobPosting]:
+    parser = _PageUpListingParser(source.url)
+    parser.feed(html)
+    for row in parser.rows:
+        job = _pageup_listing_job_from_row(row, source)
+        if not _source_allows(source, job.title, job.description, job.location, job.department, job.url):
+            continue
+        yield job
+
+
+def poll_pageup_listing(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
+    url = source.url
+    seen: set[str] = set()
+    for _ in range(50):
+        if not url or url in seen:
+            return
+        seen.add(url)
+        html = _fetch_text(url, timeout=timeout)
+        if _is_blocked_or_empty_pageup_response(html):
+            raise RuntimeError(f"PageUp returned a browser challenge or empty response: {source.id}")
+        parser = _PageUpListingParser(url)
+        parser.feed(html)
+        for row in parser.rows:
+            job = _pageup_listing_job_from_row(row, source)
+            if _source_allows(source, job.title, job.description, job.location, job.department, job.url):
+                yield job
+        url = parser.next_url
 
 
 def poll_columbia_pageup(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
@@ -1506,6 +1662,9 @@ def poll_source(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobP
         return
     if source.type == "html" and source.parser == "columbia_pageup_sitemap":
         yield from poll_columbia_pageup_sitemap(source, timeout=timeout)
+        return
+    if source.type == "html" and source.parser == "pageup_listing":
+        yield from poll_pageup_listing(source, timeout=timeout)
         return
     if source.type == "html" and source.parser == "academicjobsonline":
         yield from poll_academicjobsonline(source, timeout=timeout)

@@ -1129,6 +1129,34 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: kenyon-college-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/695/cw/en-us/listing/
+    name: Kenyon College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Kenyon College
+    default_location: Gambier, OH
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: trinity-college-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://trincoll.peopleadmin.com/postings/all_jobs
+    name: Trinity College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Trinity College
+    default_location: Hartford, CT
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: baylor-university-oracle
     type: oracle_cloud
     parser: oracle_cloud

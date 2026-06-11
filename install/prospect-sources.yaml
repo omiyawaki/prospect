@@ -1840,3 +1840,125 @@ sources:
       - Associate Professor|Project Researcher|Senior Specialist|job-vacancy|job-20
     exclude_patterns:
       - Support Desk|Back to Careers|Post on X|Share on Facebook
+
+  - id: kek-official-links
+    type: html
+    parser: official_links
+    url: https://www.kek.jp/en/career
+    name: KEK career openings
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: High Energy Accelerator Research Organization
+    default_location: Tsukuba, Ibaraki, Japan
+    include_patterns:
+      - Closing date|Current openings|Postdoctoral|Researcher [0-9]|Assistant Professor|Professor
+    exclude_patterns:
+      - Information for Researchers|Institute of|International Center|Find Jobs|^Research$
+
+  - id: jaxa-official-links
+    type: html
+    parser: official_links
+    url: https://global.jaxa.jp/about/employ/index.html
+    name: JAXA employment opportunities
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: Japan Aerospace Exploration Agency
+    default_location: Sagamihara, Kanagawa, Japan
+    include_patterns:
+      - Research Associate|Assistant Professor|Project Research|Employment Opportunities|Recruitment
+
+  - id: nied-official-links
+    type: html
+    parser: official_links
+    url: https://www.bosai.go.jp/information/tender/recruit/index.html
+    name: NIED recruitment
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: National Research Institute for Earth Science and Disaster Resilience
+    default_location: Tsukuba, Ibaraki, Japan
+    include_patterns:
+      - 研究領域|研究部門|研究職員|契約研究員|研究員
+    exclude_patterns:
+      - 履歴書|様式|方針|給与|休暇|採用情報$|健康
+
+  - id: pari-official-links
+    type: html
+    parser: official_links
+    url: https://www.pari.go.jp/en/about/recruit/
+    name: PARI recruitment
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: Port and Airport Research Institute
+    default_location: Yokosuka, Kanagawa, Japan
+    include_patterns:
+      - Recruitment|openings|Researcher|Engineer
+    exclude_patterns:
+      - List of researchers
+
+  - id: pwri-official-links
+    type: html
+    parser: official_links
+    url: https://www.pwri.go.jp/eng/employ/employ/index.html
+    name: PWRI employment information
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: Public Works Research Institute
+    default_location: Tsukuba, Ibaraki, Japan
+    include_patterns:
+      - Researchers|Fixed-term researcher|Research Specialist|ICHARM|Part-time researchers
+
+  - id: ism-official-links
+    type: html
+    parser: official_links
+    url: https://www.ism.ac.jp/jobs/index_j.html
+    name: ISM job opportunities
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: The Institute of Statistical Mathematics
+    default_location: Tachikawa, Tokyo, Japan
+    include_patterns:
+      - 募集|研究員|教授|准教授|助教|特別研究員|技術補佐員
+    exclude_patterns:
+      - 育成方針|履歴書|採用情報$
+
+  - id: criepi-official-links
+    type: html
+    parser: official_links
+    url: https://recruit.denken.jp/
+    name: CRIEPI recruitment
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: Central Research Institute of Electric Power Industry
+    default_location: Abiko, Chiba, Japan
+    include_patterns:
+      - 研究職 Entry|特別契約研究員|研究職|募集要項
+    exclude_patterns:
+      - Internship|座談会|FAQ|質問|採用選考|採用全般
+
+  - id: jma-official-links
+    type: html
+    parser: official_links
+    url: https://www.jma.go.jp/jma/kishou/intro/recruit/index1.html
+    name: JMA staff recruitment
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: Japan Meteorological Agency
+    default_location: Tokyo, Japan
+    include_patterns:
+      - 総合職|技術|経験者|任期付|採用選考|気象研究所職員募集
+    exclude_patterns:
+      - 高卒|行政|教養|障害者|臨時|大学校|イベント|パンフレット|問い合わせ|採用情報$
+
+  - id: mri-jma-official-links
+    type: html
+    parser: official_links
+    url: https://www.mri-jma.go.jp/Dep/soumu/job_info.html
+    name: MRI JMA recruitment
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: Meteorological Research Institute
+    default_location: Tsukuba, Ibaraki, Japan
+    include_patterns:
+      - 研究官|任期付|非常勤|職員採用情報|採用情報
+    exclude_patterns:
+      - 調達情報|ホームページ|サイトマップ

@@ -6,6 +6,8 @@ from prospect.sources import (
     load_sources,
     parse_academicjobsonline_jobs,
     parse_columbia_pageup_jobs,
+    parse_jamstec_jobs,
+    parse_official_link_jobs,
     poll_entries,
     poll_source,
 )
@@ -693,6 +695,161 @@ def test_poll_source_dispatches_jobposting_sitemap(monkeypatch):
     assert job.posted_at.isoformat() == "2026-05-20"
     assert job.deadline.isoformat() == "2026-10-01"
     assert job.description == "Teach climate science and advise students."
+
+
+def test_official_html_links_parser_imports_matching_recruitment_links():
+    source = SourceConfig(
+        id="aist-recruitment",
+        type="html",
+        parser="official_links",
+        url="https://example.jp/recruit/",
+        default_country="JP",
+        default_institution_kind="jp-research",
+        default_institution="National Institute of Advanced Industrial Science and Technology",
+        default_location="Kashiwa, Chiba, Japan",
+        include_patterns=["Research Scientist|JREC-IN"],
+        exclude_patterns=["administrative"],
+    )
+    html = """
+<main>
+  <a href="/jobs/admin.html">Administrative staff</a>
+  <a href="/jobs/energy.html">Outstanding Research Scientist (Energy and Environment)</a>
+  <a href="https://jrecin.jst.go.jp/seek/SeekJorDetail?id=D126040156">JREC-IN Portal</a>
+  <a href="/recruit/"></a>
+</main>
+"""
+
+    jobs = list(parse_official_link_jobs(html, source))
+
+    assert [job.title for job in jobs] == [
+        "Outstanding Research Scientist (Energy and Environment)",
+        "JREC-IN Portal",
+    ]
+    assert [job.country for job in jobs] == ["JP", "JP"]
+    assert jobs[0].institution_kind == "jp-research"
+    assert jobs[0].location == "Kashiwa, Chiba, Japan"
+    assert jobs[0].url == "https://example.jp/jobs/energy.html"
+    assert jobs[1].url == "https://jrecin.jst.go.jp/seek/SeekJorDetail?id=D126040156"
+
+    source.include_patterns = ["recruit"]
+    [job] = list(parse_official_link_jobs(html, source))
+    assert job.title == "Recruit"
+    assert job.url == "https://example.jp/recruit/"
+
+
+def test_jamstec_json_parser_imports_open_research_positions_only():
+    source = SourceConfig(
+        id="jamstec-json",
+        type="json",
+        parser="jamstec_jobs",
+        url="https://www.jamstec.go.jp/assets/json/job-list.json",
+        default_country="JP",
+        default_institution_kind="jp-research",
+        default_institution="Japan Agency for Marine-Earth Science and Technology",
+        default_location="Yokohama, Kanagawa, Japan",
+    )
+    data = {
+        "jobList": {
+            "en": [
+                {
+                    "sectionName": "List of positions",
+                    "list": [
+                        {
+                            "occupationName": "Researcher",
+                            "jobs": [
+                                {
+                                    "occupation": "Researcher or Researcher (II) (OCEAN99)",
+                                    "department": "Research Institute for Global Change",
+                                    "deadline": "2099/07/12",
+                                    "link": "/recruit/e/details/ocean20990712/",
+                                },
+                                {
+                                    "occupation": "Postdoctoral Researcher (OLD)",
+                                    "department": "Expired group",
+                                    "deadline": "2000/01/01",
+                                    "link": "/recruit/e/details/old/",
+                                },
+                            ],
+                        },
+                        {
+                            "occupationName": "Early-Career Researchers",
+                            "description": "Tenure-track researcher recruitment",
+                            "jobs": [],
+                            "href": "/recruit/e/details/early20991231/",
+                        },
+                    ],
+                }
+            ]
+        }
+    }
+
+    jobs = list(parse_jamstec_jobs(data, source))
+
+    assert [job.title for job in jobs] == [
+        "Researcher or Researcher (II) (OCEAN99)",
+        "Early-Career Researchers",
+    ]
+    assert jobs[0].department == "Research Institute for Global Change"
+    assert jobs[0].deadline.isoformat() == "2099-07-12"
+    assert jobs[0].url == "https://www.jamstec.go.jp/recruit/e/details/ocean20990712/"
+    assert jobs[1].description == "Tenure-track researcher recruitment"
+
+
+def test_poll_source_dispatches_official_links(monkeypatch):
+    source = SourceConfig(
+        id="official-links",
+        type="html",
+        parser="official_links",
+        url="https://example.jp/recruit/",
+        default_country="JP",
+        default_institution_kind="jp-research",
+        default_institution="National Institute for Environmental Studies",
+        default_location="Tsukuba, Ibaraki, Japan",
+        include_patterns=["Researcher"],
+    )
+    html = '<a href="/jobs/researcher.html">Researcher Recruitment</a>'
+    monkeypatch.setattr("prospect.sources._fetch_text", lambda url, timeout=30.0: html)
+
+    [job] = list(poll_source(source))
+
+    assert job.title == "Researcher Recruitment"
+    assert job.institution_kind == "jp-research"
+    assert job.url == "https://example.jp/jobs/researcher.html"
+
+
+def test_poll_source_dispatches_jamstec_json(monkeypatch):
+    source = SourceConfig(
+        id="jamstec-json",
+        type="json",
+        parser="jamstec_jobs",
+        url="https://www.jamstec.go.jp/assets/json/job-list.json",
+        default_country="JP",
+        default_institution_kind="jp-research",
+        default_institution="Japan Agency for Marine-Earth Science and Technology",
+        default_location="Yokohama, Kanagawa, Japan",
+    )
+    data = {
+        "jobList": {
+            "en": [{
+                "sectionName": "List of positions",
+                "list": [{
+                    "occupationName": "Researcher",
+                    "jobs": [{
+                        "occupation": "Researcher (OCEAN99)",
+                        "department": "Ocean group",
+                        "deadline": "2099/07/12",
+                        "link": "/recruit/e/details/ocean20990712/",
+                    }],
+                }],
+            }]
+        }
+    }
+    monkeypatch.setattr("prospect.sources._fetch_json", lambda url, timeout=30.0, payload=None: data)
+
+    [job] = list(poll_source(source))
+
+    assert job.title == "Researcher (OCEAN99)"
+    assert job.external_id == "ocean20990712"
 
 
 def test_academicjobsonline_parser_imports_catalog_institutions_only():

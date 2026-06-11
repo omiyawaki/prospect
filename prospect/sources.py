@@ -146,6 +146,15 @@ def _iso_date(raw: str | None) -> Optional[date]:
             return None
 
 
+def _slash_date(raw: str | None) -> Optional[date]:
+    if not raw:
+        return None
+    try:
+        return datetime.strptime(raw.strip(), "%Y/%m/%d").date()
+    except ValueError:
+        return None
+
+
 def _first_bold_text(raw: str) -> str:
     match = re.search(r"<b[^>]*>(.*?)</b>", raw, flags=re.IGNORECASE | re.DOTALL)
     if not match:
@@ -667,6 +676,45 @@ class _AcademicJobsOnlineParser(HTMLParser):
             self._in_title_span = False
 
 
+class _OfficialLinksParser(HTMLParser):
+    def __init__(self, base_url: str):
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.links: list[tuple[str, str]] = []
+        self._href = ""
+        self._parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
+        if tag != "a":
+            return
+        attrs_dict = {key: value or "" for key, value in attrs}
+        href = attrs_dict.get("href", "").strip()
+        if not href:
+            return
+        parsed = urllib.parse.urlparse(href)
+        if parsed.scheme in {"mailto", "tel", "javascript"}:
+            return
+        if href.startswith("#"):
+            return
+        self._href = urllib.parse.urljoin(self.base_url, href)
+        self._parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self._href:
+            self._parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag != "a" or not self._href:
+            return
+        title = _clean_text(" ".join(self._parts))
+        if not title:
+            title = _pageup_title_from_url(self._href)
+        if title:
+            self.links.append((self._href, title))
+        self._href = ""
+        self._parts = []
+
+
 def _first(values: object) -> str:
     if isinstance(values, list) and values:
         return values[0]
@@ -943,6 +991,113 @@ def poll_academicjobsonline(source: SourceConfig, *, timeout: float = 30.0) -> I
     yield from parse_academicjobsonline_jobs(html, source)
 
 
+def parse_official_link_jobs(html: str, source: SourceConfig) -> Iterator[JobPosting]:
+    parser = _OfficialLinksParser(source.url)
+    parser.feed(html)
+    seen: set[str] = set()
+    for url, title in parser.links:
+        if url in seen:
+            continue
+        seen.add(url)
+        if not _source_allows(source, title, url):
+            continue
+        yield enrich_job(JobPosting(
+            job_id="Candidate",
+            title=title,
+            institution=source.default_institution or source.name or source.id,
+            country=source.default_country,
+            location=source.default_location,
+            department=source.default_department or None,
+            institution_kind=source.default_institution_kind,
+            url=url,
+            source=source.id,
+            external_id=_pageup_external_id(url),
+            source_fetched_at=date.today(),
+        ))
+
+
+def poll_official_links(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
+    html = _fetch_text(source.url, timeout=timeout)
+    yield from parse_official_link_jobs(html, source)
+
+
+def parse_jamstec_jobs(data: dict, source: SourceConfig) -> Iterator[JobPosting]:
+    job_list = data.get("jobList") if isinstance(data, dict) else None
+    if not isinstance(job_list, dict):
+        return
+    sections = job_list.get("en")
+    if not isinstance(sections, list):
+        return
+    for section in sections:
+        if not isinstance(section, dict):
+            continue
+        cards = section.get("list")
+        if not isinstance(cards, list):
+            continue
+        for card in cards:
+            if not isinstance(card, dict):
+                continue
+            rows = card.get("jobs")
+            rows = rows if isinstance(rows, list) else []
+            if rows:
+                for row in rows:
+                    if not isinstance(row, dict):
+                        continue
+                    title = _clean_text(str(row.get("occupation") or ""))
+                    if not title:
+                        continue
+                    deadline = _slash_date(row.get("deadline") if isinstance(row.get("deadline"), str) else None)
+                    if deadline and deadline < date.today():
+                        continue
+                    department = _clean_text(str(row.get("department") or ""))
+                    link = row.get("link") if isinstance(row.get("link"), str) else source.url
+                    url = urllib.parse.urljoin(source.url, link)
+                    if not _source_allows(source, title, department, url):
+                        continue
+                    yield enrich_job(JobPosting(
+                        job_id="Candidate",
+                        title=title,
+                        institution=source.default_institution or source.name or source.id,
+                        country=source.default_country,
+                        location=source.default_location,
+                        department=department or source.default_department or None,
+                        institution_kind=source.default_institution_kind,
+                        url=url,
+                        source=source.id,
+                        external_id=_pageup_external_id(url),
+                        deadline=deadline,
+                        source_fetched_at=date.today(),
+                    ))
+                continue
+            href = card.get("href") if isinstance(card.get("href"), str) else ""
+            title = _clean_text(str(card.get("occupationName") or ""))
+            if not href or not title:
+                continue
+            url = urllib.parse.urljoin(source.url, href)
+            description = _clean_text(str(card.get("description") or ""))
+            if not _source_allows(source, title, url, description):
+                continue
+            yield enrich_job(JobPosting(
+                job_id="Candidate",
+                title=title,
+                institution=source.default_institution or source.name or source.id,
+                country=source.default_country,
+                location=source.default_location,
+                department=source.default_department or None,
+                institution_kind=source.default_institution_kind,
+                url=url,
+                source=source.id,
+                external_id=_pageup_external_id(url),
+                description=description or None,
+                source_fetched_at=date.today(),
+            ))
+
+
+def poll_jamstec_jobs(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
+    data = _fetch_json(source.url, timeout=timeout)
+    yield from parse_jamstec_jobs(data, source)
+
+
 def _fetch_json(
     url: str,
     *,
@@ -1175,6 +1330,12 @@ def poll_source(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobP
         return
     if source.type == "html" and source.parser == "academicjobsonline":
         yield from poll_academicjobsonline(source, timeout=timeout)
+        return
+    if source.type == "html" and source.parser == "official_links":
+        yield from poll_official_links(source, timeout=timeout)
+        return
+    if source.type == "json" and source.parser == "jamstec_jobs":
+        yield from poll_jamstec_jobs(source, timeout=timeout)
         return
     if source.type == "workday" and source.parser == "workday":
         yield from poll_workday(source, timeout=timeout)

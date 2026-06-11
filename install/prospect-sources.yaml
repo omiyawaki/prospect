@@ -458,3 +458,137 @@ sources:
       - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: jamstec-json
+    type: json
+    parser: jamstec_jobs
+    url: https://www.jamstec.go.jp/assets/json/job-list.json
+    name: JAMSTEC recruitment
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: Japan Agency for Marine-Earth Science and Technology
+    default_location: Yokohama, Kanagawa, Japan
+    include_patterns:
+      - Researcher|Research Technician|Engineer|Postdoctoral
+
+  - id: aist-official-links
+    type: html
+    parser: official_links
+    url: https://www.aist.go.jp/aist_e/humanres/type_d/recruitment_information.html
+    name: AIST research scientist recruitment
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: National Institute of Advanced Industrial Science and Technology
+    default_location: Kashiwa, Chiba, Japan
+    include_patterns:
+      - IFP-|D126|Outstanding Research Scientist|JREC-IN Portal
+    exclude_patterns:
+      - Muse|photoarchives|researcher/aboutus
+
+  - id: gsj-aist-official-links
+    type: html
+    parser: official_links
+    url: https://www.aist.go.jp/aist_e/humanres/type_d/recruitment_information.html
+    name: Geological Survey of Japan recruitment
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: Geological Survey of Japan
+    default_location: Kashiwa, Chiba, Japan
+    include_patterns:
+      - IFP-16|Geological Survey|GSJ|D126040156
+    exclude_patterns:
+      - Muse|photoarchives|researcher/aboutus|business/aboutus|www\.gsj\.jp/(en/?)?$
+
+  - id: nims-official-links
+    type: html
+    parser: official_links
+    url: https://www.nims.go.jp/eng/employment/index.html
+    name: NIMS recruitment
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: National Institute for Materials Science
+    default_location: Tsukuba, Ibaraki, Japan
+    include_patterns:
+      - Researcher|Postdoctoral|Research Positions|Fixed Term|Permanent Research
+    exclude_patterns:
+      - /eng/researcher/index\.html$|/eng/employment/technical/(index|permanent-researcher|terminable-researcher)\.html$
+
+  - id: nies-official-links
+    type: html
+    parser: official_links
+    url: https://www.nies.go.jp/en/careers/index.html
+    name: NIES careers
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: National Institute for Environmental Studies
+    default_location: Tsukuba, Ibaraki, Japan
+    include_patterns:
+      - Permanent Staff|Limited Term Researcher|Research Associate|Research Assistant|Expert
+    exclude_patterns:
+      - Our Researchers
+
+  - id: nii-official-links
+    type: html
+    parser: official_links
+    url: https://www.nii.ac.jp/en/about/recruit/
+    name: NII recruitment
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: National Institute of Informatics
+    default_location: Tokyo, Japan
+    include_patterns:
+      - Academic Employment|Researcher|Postdoctoral|Project Researcher
+
+  - id: nict-official-links
+    type: html
+    parser: official_links
+    url: https://www2.nict.go.jp/employment/researcher/en/index.html
+    name: NICT researcher recruitment
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: National Institute of Information and Communications Technology
+    default_location: Koganei, Tokyo, Japan
+    include_patterns:
+      - positions list|Recruitment information|research_staff|Application Guidelines
+    exclude_patterns:
+      - ^JP$|^EN$
+
+  - id: riken-official-links
+    type: html
+    parser: official_links
+    url: https://www.riken.jp/en/careers/openings/
+    name: RIKEN job openings
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: RIKEN
+    default_location: Wako, Saitama, Japan
+    include_patterns:
+      - Seeking|Researcher|Postdoctoral|Principal Investigator
+    exclude_patterns:
+      - /en/research/$|^Research$
+
+  - id: nipr-official-links
+    type: html
+    parser: official_links
+    url: https://www.nipr.ac.jp/english/
+    name: NIPR job opportunities
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: National Institute of Polar Research
+    default_location: Tachikawa, Tokyo, Japan
+    include_patterns:
+      - recruit
+
+  - id: naoj-official-links
+    type: html
+    parser: official_links
+    url: https://www.nao.ac.jp/en/careers/jobs.html
+    name: NAOJ job opportunities
+    default_country: JP
+    default_institution_kind: jp-research
+    default_institution: National Astronomical Observatory of Japan
+    default_location: Mitaka, Tokyo, Japan
+    include_patterns:
+      - Associate Professor|Project Researcher|Senior Specialist|job-vacancy|job-20
+    exclude_patterns:
+      - Support Desk|Back to Careers|Post on X|Share on Facebook

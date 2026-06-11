@@ -3429,6 +3429,384 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
 
+  - id: university-of-hawaii-manoa-official-links
+    type: html
+    parser: official_links
+    url: https://www.schooljobs.com/careers/hawaiiedu
+    name: University of Hawaii jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Hawaii at Manoa
+    default_location: Honolulu, HI
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: university-of-maryland-baltimore-official-links
+    type: html
+    parser: official_links
+    url: https://umb.taleo.net/careersection/jobsearch.ftl?lang=en
+    name: University of Maryland Baltimore jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Maryland - Baltimore
+    default_location: Baltimore, MD
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: university-of-minnesota-official-links
+    type: html
+    parser: official_links
+    url: https://hr.umn.edu/Jobs/Find-Job
+    name: University of Minnesota jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Minnesota-Twin Cities
+    default_location: Minneapolis, MN
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: university-of-missouri-columbia-official-links
+    type: html
+    parser: official_links
+    url: https://hr.missouri.edu/find-a-job
+    name: University of Missouri jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Missouri-Columbia
+    default_location: Columbia, MO
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: university-of-missouri-kansas-city-official-links
+    type: html
+    parser: official_links
+    url: https://info.umkc.edu/hr/careers/
+    name: UMKC careers
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Missouri-Kansas City
+    default_location: Kansas City, MO
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: university-of-new-mexico-official-links
+    type: html
+    parser: official_links
+    url: https://unm.csod.com/ux/ats/careersite/18/home?c=unm
+    name: University of New Mexico careers
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of New Mexico-Main Campus
+    default_location: Albuquerque, NM
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: virginia-commonwealth-university-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/1212/cw/en-us/listing/
+    name: Virginia Commonwealth University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Virginia Commonwealth University
+    default_location: Richmond, VA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$|veterinary|veterinarian|animal care|cage washer|web application|developer|clinical trials|budget analyst|SLSS
+
+  - id: weill-cornell-medicine-official-links
+    type: html
+    parser: official_links
+    url: https://jobs.weill.cornell.edu/
+    name: Weill Cornell Medicine jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Weill Medical College of Cornell University
+    default_location: New York, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: worcester-polytechnic-institute-official-links
+    type: html
+    parser: official_links
+    url: https://careers.wpi.edu/
+    name: Worcester Polytechnic Institute careers
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Worcester Polytechnic Institute
+    default_location: Worcester, MA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: claremont-mckenna-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.cmc.edu/employment-opportunities-at-cmc
+    name: Claremont McKenna College employment
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Claremont McKenna College
+    default_location: Claremont, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: college-of-the-atlantic-official-links
+    type: html
+    parser: official_links
+    url: https://www.coa.edu/human-resources/careers/
+    name: College of the Atlantic careers
+    default_country: US
+    default_institution_kind: slac
+    default_institution: College of the Atlantic
+    default_location: Bar Harbor, ME
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: college-of-saint-benedict-official-links
+    type: html
+    parser: official_links
+    url: https://employment.csbsju.edu/
+    name: College of Saint Benedict employment
+    default_country: US
+    default_institution_kind: slac
+    default_institution: College of Saint Benedict
+    default_location: Saint Joseph, MN
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: connecticut-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.conncoll.edu/employment/
+    name: Connecticut College employment
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Connecticut College
+    default_location: New London, CT
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: earlham-college-official-links
+    type: html
+    parser: official_links
+    url: https://hr.earlham.edu/careers
+    name: Earlham College careers
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Earlham College
+    default_location: Richmond, IN
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: eckerd-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.eckerd.edu/hr/
+    name: Eckerd College employment
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Eckerd College
+    default_location: Saint Petersburg, FL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$|eckerd.edu/green|sustainability efforts
+
+  - id: illinois-wesleyan-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.iwu.edu/human-resources/
+    name: Illinois Wesleyan University employment
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Illinois Wesleyan University
+    default_location: Bloomington, IL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: millsaps-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.millsaps.edu/about/careers-at-millsaps/
+    name: Millsaps College careers
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Millsaps College
+    default_location: Jackson, MS
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: nebraska-wesleyan-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.nebrwesleyan.edu/about-nwu/employment
+    name: Nebraska Wesleyan University employment
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Nebraska Wesleyan University
+    default_location: Lincoln, NE
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: pitzer-college-workday
+    type: workday
+    parser: workday
+    url: https://theclaremontcolleges.wd1.myworkdayjobs.com/PIT_Staff
+    name: Pitzer College staff opportunities
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Pitzer College
+    default_location: Claremont, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: presbyterian-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.presby.edu/about/offices-and-services/human-resources/
+    name: Presbyterian College human resources
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Presbyterian College
+    default_location: Clinton, SC
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: randolph-macon-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.rmc.edu/offices/human-resources/employment-opportunities/
+    name: Randolph-Macon College employment opportunities
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Randolph-Macon College
+    default_location: Ashland, VA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: rollins-college-official-links
+    type: html
+    parser: official_links
+    url: https://jobs.rollins.edu/jobs/search?page=1&employment_type_uids%5B%5D=d91743ca44174bbd090511f6296aee4a&employment_type_uids%5B%5D=84166d8d43b4a50451c61120f9f39415&query=
+    name: Rollins College faculty jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Rollins College
+    default_location: Winter Park, FL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: saint-johns-university-official-links
+    type: html
+    parser: official_links
+    url: https://employment.csbsju.edu/
+    name: Saint Johns University employment
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Saint John's University
+    default_location: Collegeville, MN
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: sewanee-official-links
+    type: html
+    parser: official_links
+    url: https://jobs.sewanee.edu/
+    name: Sewanee jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: "Sewanee: The University of the South"
+    default_location: Sewanee, TN
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: university-of-puget-sound-official-links
+    type: html
+    parser: official_links
+    url: https://www2.pugetsound.jobs/psc/HR92PRD/EMPLOYEE/HRMS/c/HRS_HRAM_FL.HRS_CG_SEARCH_FL.GBL?Page=HRS_APP_SCHJOB_FL&Action=U&FOCUS=Applicant&siteid=3
+    name: University of Puget Sound faculty positions
+    default_country: US
+    default_institution_kind: slac
+    default_institution: University of Puget Sound
+    default_location: Tacoma, WA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: wabash-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.wabash.edu/employment/
+    name: Wabash College employment
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Wabash College
+    default_location: Crawfordsville, IN
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: willamette-university-official-links
+    type: html
+    parser: official_links
+    url: https://willamette.edu/offices/hr/employment/
+    name: Willamette University employment
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Willamette University
+    default_location: Salem, OR
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
   - id: aoyama-gakuin-university-official-links
     type: html
     parser: official_links

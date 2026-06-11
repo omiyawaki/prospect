@@ -2099,6 +2099,160 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: agnes-scott-college-faculty-links
+    type: html
+    parser: official_links
+    url: https://www.agnesscott.edu/careers/faculty-openings/index.html
+    name: Agnes Scott College faculty openings
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Agnes Scott College
+    default_location: Decatur, GA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: austin-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.austincollege.edu/human-resources/careers
+    name: Austin College careers
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Austin College
+    default_location: Sherman, TX
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: bard-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.bard.edu/humanresources/employment/
+    name: Bard College employment
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Bard College
+    default_location: Annandale-on-Hudson, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|bos\.bard\.edu|Sustainability$
+
+  - id: carthage-college-faculty-links
+    type: html
+    parser: official_links
+    url: https://www.carthage.edu/about/offices-services/human-resources/careers-at-carthage/faculty-positions/
+    name: Carthage College faculty positions
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Carthage College
+    default_location: Kenosha, WI
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: centre-college-workday
+    type: workday
+    parser: workday
+    url: https://centrecollege.wd501.myworkdayjobs.com/CentreF
+    name: Centre College faculty jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Centre College
+    default_location: Danville, KY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: depauw-university-workday
+    type: workday
+    parser: workday
+    url: https://depauw.wd5.myworkdayjobs.com/DePauw_University
+    name: DePauw University jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: DePauw University
+    default_location: Greencastle, IN
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: franklin-and-marshall-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.fandm.edu/campus-services/human-resources/index.html
+    name: Franklin & Marshall College employment
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Franklin & Marshall College
+    default_location: Lancaster, PA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|Faculty Center|Institutional Research|Real-World Learning
+
+  - id: gordon-college-faculty-links
+    type: html
+    parser: official_links
+    url: https://www.gordon.edu/offices-services/human-resources/jobs/open-faculty-positions
+    name: Gordon College faculty positions
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Gordon College
+    default_location: Wenham, MA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: goucher-college-workday
+    type: workday
+    parser: workday
+    url: https://goucher.wd1.myworkdayjobs.com/Goucher_Careers
+    name: Goucher College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Goucher College
+    default_location: Baltimore, MD
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: gustavus-adolphus-college-official-links
+    type: html
+    parser: official_links
+    url: https://gustavus.edu/humanresources/employment/opportunities/
+    name: Gustavus Adolphus College openings
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Gustavus Adolphus College
+    default_location: Saint Peter, MN
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: houghton-university-faculty-links
+    type: html
+    parser: official_links
+    url: https://www.houghton.edu/employment/faculty-openings/
+    name: Houghton University faculty openings
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Houghton University
+    default_location: Houghton, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: aoyama-gakuin-university-official-links
     type: html
     parser: official_links

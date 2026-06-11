@@ -1707,6 +1707,188 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: aoyama-gakuin-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.aoyama.ac.jp/recruit/
+    name: Aoyama Gakuin University recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Aoyama Gakuin University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - recruit_info|教育職員|教員|専任教員|特任教員|教授|准教授|助教|助手|研究員
+    exclude_patterns:
+      - 名誉教授|研究支援事務助手|事務職員|専任職員|嘱託職員|パート|中等部|幼稚園|高等部|初等部|採用情報$|FAQ|問い合わせ|在学生|受験生
+
+  - id: chuo-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.chuo-u.ac.jp/aboutus/recruit/news/
+    name: Chuo University recruitment news
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Chuo University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - 専任教員|教員公募|教授|准教授|助教|公募
+    exclude_patterns:
+      - 名誉教授|/2025/|/2024/|専任職員|職員|専任教諭|中学校|高等学校|採用情報$|お問い合わせ|教職員専用|フォーム|履歴書
+
+  - id: gakushuin-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.univ.gakushuin.ac.jp/for_recruit/
+    name: Gakushuin University recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Gakushuin University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - 公募|JREC-IN
+    exclude_patterns:
+      - 学校推薦型選抜|採用情報$|教員組織|専任教員・スタッフ|国際センター教授|国際センター准教授
+
+  - id: hosei-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.hosei.ac.jp/saiyo
+    name: Hosei University recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Hosei University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - 教員募集|専任教員|任期付教員|教授|准教授|講師|助教
+    exclude_patterns:
+      - 附属|中学校|高等学校|職員|事務|採用情報$|研究所|センター|履歴書|フォーマット
+
+  - id: international-christian-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.icu.ac.jp/en/recruit/
+    name: International Christian University employment opportunities
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: International Christian University
+    default_location: Mitaka, Tokyo, Japan
+    include_patterns:
+      - Openings for Teaching Positions|Professor|Associate Professor|Assistant Professor|^Open\b
+    exclude_patterns:
+      - Staff|Faculty Development|FAQ|Close|Closed|Open Campus|Certification Programs|Course Ware|Admissions
+
+  - id: institute-of-science-tokyo-official-links
+    type: html
+    parser: official_links
+    url: https://www.isct.ac.jp/en/026/employment-opportunities
+    name: Institute of Science Tokyo employment opportunities
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Institute of Science Tokyo
+    default_location: Tokyo, Japan
+    include_patterns:
+      - Science and Engineering Faculty|Medical and Dental Sciences Faculty|Faculty and staff employment|employment
+    exclude_patterns:
+      - Administrative|technical staff|Email|Human Resources|Faculty-related requests|日本語|Employment opportunities$
+
+  - id: meiji-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.meiji.ac.jp/koho/recruit/index.html
+    name: Meiji University faculty recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Meiji University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - 教員|公募|教授|准教授|講師|助教|研究員|専任|特任
+    exclude_patterns:
+      - 学内教員|応募書式|事務|職員|採用情報$|問い合わせ|FAQ|資料|証明|学生|卒業生
+
+  - id: ochanomizu-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.ocha.ac.jp/recruitment/
+    name: Ochanomizu University recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Ochanomizu University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - 教員|公募|教授|准教授|講師|助教|研究員|Associate Professor|Assistant Professor|Lecturer
+    exclude_patterns:
+      - 附属小学校|附属中学校|附属高等学校|附属学校|教諭|事務|職員|履歴書|Word|Excel|採用情報$|様式|更新情報一覧
+
+  - id: rikkyo-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.rikkyo.ac.jp/recruitment/faculty.html
+    name: Rikkyo University faculty recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Rikkyo University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - JREC-IN|公募|助教|教授|准教授|講師|Job Announcement|Assistant Professor|Associate Professor|Professor
+    exclude_patterns:
+      - シラバス|専任職員|任期付職員|採用情報$|お問い合わせ|受験生|在学生|卒業生|English$|PAGE TOP
+
+  - id: saitama-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.saitama-u.ac.jp/guide/recruit/
+    name: Saitama University recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Saitama University
+    default_location: Saitama, Japan
+    include_patterns:
+      - 教員（常勤）|募集要項|教授|准教授|講師|助教|研究員|Assistant Professor|Associate Professor|Professor
+    exclude_patterns:
+      - 事務|コーディネーター|職員|非常勤|技術|履歴書|業績調書|誓約書|英語版|高等学校|中学校|採用情報$
+
+  - id: soken-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.soken.ac.jp/en/recruitment/
+    name: SOKENDAI employment opportunities
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: The Graduate University for Advanced Studies, SOKENDAI
+    default_location: Tokyo, Japan
+    include_patterns:
+      - Faculty|Researcher|Professor|Associate Professor|Research Fellow|公募|教員|研究員|教授|准教授
+    exclude_patterns:
+      - For Faculty & Staff|Clerical|事務|職員|問い合わせ|履歴書|職務経歴書|採用情報$
+
+  - id: sophia-university-official-links
+    type: html
+    parser: official_links
+    url: https://piloti.sophia.ac.jp/eng/info/employment/
+    name: Sophia University employment opportunities
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Sophia University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - Faculty Position|Professor|Associate Professor|Assistant Professor|Lecturer|Full-time Faculty
+    exclude_patterns:
+      - Part-time|Temporary|Staff|Closed
+
+  - id: tokyo-gakugei-university-official-links
+    type: html
+    parser: official_links
+    url: https://www2.u-gakugei.ac.jp/~jinjika/shokuin-bosyu/
+    name: Tokyo Gakugei University staff recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Tokyo Gakugei University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - 大学教員|特任教員|専門研究員|教員|教授|准教授|講師|助教|研究員|公募
+    exclude_patterns:
+      - 附属学校教員|事務系職員|非常勤講師|非常勤職員|履歴書|提出書類|戻る|閉じる|中学校|高等学校|小学校
+
   - id: university-of-tokyo-official-links
     type: html
     parser: official_links

@@ -2505,6 +2505,160 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator
 
+  - id: binghamton-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.binghamton.edu/human-resources/employment-opportunities/
+    name: Binghamton University employment opportunities
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Binghamton University
+    default_location: Binghamton, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff
+
+  - id: catholic-university-of-america-official-links
+    type: html
+    parser: official_links
+    url: https://www.catholic.edu/careers
+    name: Catholic University of America careers
+    default_country: US
+    default_institution_kind: r1
+    default_institution: The Catholic University of America
+    default_location: Washington, DC
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff
+
+  - id: clemson-university-faculty-links
+    type: html
+    parser: official_links
+    url: https://www.clemson.edu/human-resources/careers/search-jobs/faculty-positions.html
+    name: Clemson University faculty positions
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Clemson University
+    default_location: Clemson, SC
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff
+
+  - id: george-mason-university-official-links
+    type: html
+    parser: official_links
+    url: https://jobs.gmu.edu/
+    name: George Mason University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: George Mason University
+    default_location: Fairfax, VA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff
+
+  - id: michigan-technological-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.mtu.edu/jobs/
+    name: Michigan Technological University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Michigan Technological University
+    default_location: Houghton, MI
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff
+
+  - id: stony-brook-university-faculty-links
+    type: html
+    parser: official_links
+    url: https://www.stonybrook.edu/faculty-jobs/positions/#FacultyandLibrarianPositions
+    name: Stony Brook University faculty positions
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Stony Brook University
+    default_location: Stony Brook, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff
+
+  - id: university-of-arizona-official-links
+    type: html
+    parser: official_links
+    url: https://arizona.csod.com/ux/ats/careersite/4/home?c=arizona
+    name: University of Arizona open positions
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Arizona
+    default_location: Tucson, AZ
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff
+
+  - id: university-of-illinois-chicago-official-links
+    type: html
+    parser: official_links
+    url: https://www.uic.edu/about/job-opportunities/
+    name: University of Illinois Chicago job opportunities
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Illinois Chicago
+    default_location: Chicago, IL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff
+
+  - id: university-of-louisiana-lafayette-official-links
+    type: html
+    parser: official_links
+    url: https://humanresources.louisiana.edu/employment-opportunities
+    name: University of Louisiana at Lafayette employment opportunities
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Louisiana at Lafayette
+    default_location: Lafayette, LA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff
+
+  - id: university-of-texas-southwestern-medical-center-official-links
+    type: html
+    parser: official_links
+    url: https://jobs.utsouthwestern.edu/job-search-results/?category=Faculty%20and%20Physicians
+    name: UT Southwestern faculty and physician jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Texas Southwestern Medical Center
+    default_location: Dallas, TX
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff
+
+  - id: yale-university-academic-positions
+    type: html
+    parser: official_links
+    url: https://academicpositions.yale.edu/
+    name: Yale University academic and faculty positions
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Yale University
+    default_location: New Haven, CT
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff
+
   - id: aoyama-gakuin-university-official-links
     type: html
     parser: official_links

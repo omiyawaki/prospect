@@ -733,6 +733,20 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: georgia-state-university-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://facultycareers.gsu.edu/postings/all_jobs
+    name: Georgia State University faculty jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Georgia State University
+    default_location: Atlanta, GA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: montana-state-university-peopleadmin
     type: rss
     parser: institution_atom

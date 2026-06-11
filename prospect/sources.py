@@ -18,7 +18,7 @@ from typing import Iterable, Iterator, Optional
 
 from ruamel.yaml import YAML
 
-from prospect.institutions import enrich_job
+from prospect.institutions import categories_for_job, enrich_job
 from prospect.schema import JobPosting
 
 
@@ -563,6 +563,83 @@ class _JSONLDParser(HTMLParser):
             self._parts = []
 
 
+class _AcademicJobsOnlineParser(HTMLParser):
+    def __init__(self, base_url: str):
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.rows: list[dict[str, str]] = []
+        self._institution = ""
+        self._department = ""
+        self._in_h3 = False
+        self._h3_parts: list[str] = []
+        self._in_li = False
+        self._li_url = ""
+        self._li_parts: list[str] = []
+        self._in_title_span = False
+        self._title_parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
+        attrs_dict = {key: value or "" for key, value in attrs}
+        classes = set(attrs_dict.get("class", "").split())
+        if tag == "h3" and "x1" in classes:
+            self._in_h3 = True
+            self._h3_parts = []
+            return
+        if tag == "li" and self._institution:
+            self._in_li = True
+            self._li_url = ""
+            self._li_parts = []
+            self._title_parts = []
+            self._in_title_span = False
+            return
+        if not self._in_li:
+            return
+        if tag == "a":
+            href = attrs_dict.get("href", "")
+            if re.search(r"/ajo/jobs/\d+$", href):
+                self._li_url = urllib.parse.urljoin(self.base_url, href)
+        if tag == "span" and re.fullmatch(r"j\d+", attrs_dict.get("id", "")):
+            self._in_title_span = True
+
+    def handle_data(self, data: str) -> None:
+        if self._in_h3:
+            self._h3_parts.append(data)
+        if self._in_li:
+            self._li_parts.append(data)
+            if self._in_title_span:
+                self._title_parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "h3" and self._in_h3:
+            header = _clean_text(" ".join(self._h3_parts))
+            parts = [part.strip() for part in header.split(",", 1)]
+            self._institution = parts[0] if parts else ""
+            self._department = parts[1] if len(parts) > 1 else ""
+            self._in_h3 = False
+            self._h3_parts = []
+            return
+        if tag == "span" and self._in_title_span:
+            self._in_title_span = False
+            return
+        if tag == "li" and self._in_li:
+            title = _clean_text(" ".join(self._title_parts))
+            if not title:
+                title = re.sub(r"^\[[^\]]+\]\s*", "", _clean_text(" ".join(self._li_parts)))
+                title = re.sub(r"\s+Apply\s*$", "", title).strip()
+            if self._li_url and title:
+                self.rows.append({
+                    "institution": self._institution,
+                    "department": self._department,
+                    "title": title,
+                    "url": self._li_url,
+                })
+            self._in_li = False
+            self._li_url = ""
+            self._li_parts = []
+            self._title_parts = []
+            self._in_title_span = False
+
+
 def _first(values: object) -> str:
     if isinstance(values, list) and values:
         return values[0]
@@ -806,6 +883,39 @@ def poll_columbia_pageup_sitemap(
         yield enrich_job(_columbia_pageup_job_from_detail(public_url, source, detail_html))
 
 
+def parse_academicjobsonline_jobs(html: str, source: SourceConfig) -> Iterator[JobPosting]:
+    parser = _AcademicJobsOnlineParser(source.url)
+    parser.feed(html)
+    for row in parser.rows:
+        job = JobPosting(
+            job_id="Candidate",
+            title=row["title"],
+            institution=row["institution"],
+            country=source.default_country,
+            location=source.default_location,
+            department=row["department"] or source.default_department or None,
+            institution_kind=source.default_institution_kind,
+            url=row["url"],
+            source=source.id,
+            external_id=_pageup_external_id(row["url"]),
+            source_fetched_at=date.today(),
+        )
+        job = enrich_job(job)
+        categories = categories_for_job(job)
+        if not categories:
+            continue
+        if categories == ["tokyo"]:
+            job.country = "JP"
+        if not _source_allows(source, job.title, job.institution, job.department, job.url):
+            continue
+        yield job
+
+
+def poll_academicjobsonline(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
+    html = _fetch_text(source.url, timeout=timeout)
+    yield from parse_academicjobsonline_jobs(html, source)
+
+
 def _fetch_json(
     url: str,
     *,
@@ -1040,6 +1150,9 @@ def poll_source(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobP
         return
     if source.type == "html" and source.parser == "columbia_pageup_sitemap":
         yield from poll_columbia_pageup_sitemap(source, timeout=timeout)
+        return
+    if source.type == "html" and source.parser == "academicjobsonline":
+        yield from poll_academicjobsonline(source, timeout=timeout)
         return
     if source.type == "workday" and source.parser == "workday":
         yield from poll_workday(source, timeout=timeout)

@@ -30,3 +30,13 @@ sources:
     name: Columbia/Lamont-Doherty staff jobs
     default_country: US
     default_institution_kind: r1
+
+  - id: academicjobsonline
+    type: html
+    parser: academicjobsonline
+    url: https://academicjobsonline.org/ajo/jobs
+    name: AcademicJobsOnline catalog-matched listings
+    default_country: US
+    default_institution_kind: unknown
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environment|meteorology|planetary

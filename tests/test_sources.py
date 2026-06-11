@@ -4,6 +4,7 @@ from prospect.sources import (
     SourceConfig,
     entry_to_job,
     load_sources,
+    parse_academicjobsonline_jobs,
     parse_columbia_pageup_jobs,
     poll_entries,
     poll_source,
@@ -642,3 +643,60 @@ def test_poll_source_dispatches_jobposting_sitemap(monkeypatch):
     assert job.posted_at.isoformat() == "2026-05-20"
     assert job.deadline.isoformat() == "2026-10-01"
     assert job.description == "Teach climate science and advise students."
+
+
+def test_academicjobsonline_parser_imports_catalog_institutions_only():
+    source = SourceConfig(
+        id="academicjobsonline",
+        type="html",
+        parser="academicjobsonline",
+        url="https://academicjobsonline.org/ajo/jobs",
+    )
+    html = """
+<div class="clr"><h3 class="x1"><a href="/ajo/MIT">MIT</a>, <a>Department of Earth, Atmospheric and Planetary Sciences</a></h3>
+<ol class="sp5 ldt">
+<li>[<a href="/ajo/jobs/1" id="k1">CLIMATE</a>] <span id="j1">Assistant Professor in Climate Dynamics</span></li>
+</ol></div>
+<div class="clr"><h3 class="x1"><a href="/ajo/Williams">Williams College</a>, <a>Environmental Studies</a></h3>
+<ol class="sp5 ldt">
+<li>[<a href="/ajo/jobs/2" id="k2">ENV</a>] <span id="j2">Assistant Professor of Environmental Studies</span></li>
+</ol></div>
+<div class="clr"><h3 class="x1"><a href="/ajo/JAMSTEC">JAMSTEC</a>, <a>Research Institute</a></h3>
+<ol class="sp5 ldt">
+<li>[<a href="/ajo/jobs/3" id="k3">OCEAN</a>] <span id="j3">Research Scientist in Ocean Modeling</span></li>
+</ol></div>
+<div class="clr"><h3 class="x1"><a href="/ajo/Example">Example Overseas University</a>, <a>Physics</a></h3>
+<ol class="sp5 ldt">
+<li>[<a href="/ajo/jobs/4" id="k4">PHYS</a>] <span id="j4">Assistant Professor</span></li>
+</ol></div>
+"""
+
+    jobs = list(parse_academicjobsonline_jobs(html, source))
+
+    assert [job.institution for job in jobs] == ["MIT", "Williams College", "JAMSTEC"]
+    assert [job.institution_kind for job in jobs] == ["r1", "slac", "jp-research"]
+    assert [job.country for job in jobs] == ["US", "US", "JP"]
+    assert jobs[0].department == "Department of Earth, Atmospheric and Planetary Sciences"
+    assert jobs[0].url == "https://academicjobsonline.org/ajo/jobs/1"
+
+
+def test_poll_source_dispatches_academicjobsonline(monkeypatch):
+    source = SourceConfig(
+        id="academicjobsonline",
+        type="html",
+        parser="academicjobsonline",
+        url="https://academicjobsonline.org/ajo/jobs",
+    )
+    html = """
+<div class="clr"><h3 class="x1"><a href="/ajo/Caltech">Caltech</a>, <a>Geological and Planetary Sciences</a></h3>
+<ol class="sp5 ldt">
+<li>[<a href="/ajo/jobs/10" id="k10">GPS</a>] <span id="j10">Assistant Professor of Climate Science</span></li>
+</ol></div>
+"""
+    monkeypatch.setattr("prospect.sources._fetch_text", lambda url, timeout=30.0: html)
+
+    [job] = list(poll_source(source))
+
+    assert job.institution == "Caltech"
+    assert job.institution_kind == "r1"
+    assert job.external_id == "10"

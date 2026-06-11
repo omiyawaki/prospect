@@ -2253,6 +2253,118 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: drexel-university-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/820/cw/en-us/listing/
+    name: Drexel University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Drexel University
+    default_location: Philadelphia, PA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|administrator|veterinary|veterinarian|animal care|cage washer|web application|developer|clinical trials|budget analyst|student|internal|login|sign in|office assistant|project manager
+
+  - id: occidental-college-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/1087/cw/en-us/listing/
+    name: Occidental College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Occidental College
+    default_location: Los Angeles, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|administrator|veterinary|veterinarian|animal care|cage washer|web application|developer|clinical trials|budget analyst|student|internal|login|sign in|office assistant|project manager
+
+  - id: swarthmore-college-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/819/cw/en-us/listing/
+    name: Swarthmore College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Swarthmore College
+    default_location: Swarthmore, PA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|administrator|veterinary|veterinarian|animal care|cage washer|web application|developer|clinical trials|budget analyst|student|internal|login|sign in|office assistant|project manager
+
+  - id: university-of-houston-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/1211/aw/en-us/listing
+    name: University of Houston jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Houston
+    default_location: Houston, TX
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|administrator|veterinary|veterinarian|animal care|cage washer|web application|developer|clinical trials|budget analyst|student|internal|login|sign in|office assistant|project manager
+
+  - id: university-of-oklahoma-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/1219/cw/en-us/listing/
+    name: University of Oklahoma jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Oklahoma-Norman Campus
+    default_location: Norman, OK
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|administrator|veterinary|veterinarian|animal care|cage washer|web application|developer|clinical trials|budget analyst|student|internal|login|sign in|office assistant|project manager
+
+  - id: university-of-oregon-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/726/cw/en-us/listing/
+    name: University of Oregon jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Oregon
+    default_location: Eugene, OR
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|administrator|veterinary|veterinarian|animal care|cage washer|web application|developer|clinical trials|budget analyst|student|internal|login|sign in|office assistant|project manager
+
+  - id: university-of-toledo-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/1086/cw/en-us/listing/
+    name: University of Toledo jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Toledo
+    default_location: Toledo, OH
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|administrator|veterinary|veterinarian|animal care|cage washer|web application|developer|clinical trials|budget analyst|student|internal|login|sign in|office assistant|project manager
+
+  - id: virginia-tech-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/968/cw/en-us/listing/
+    name: Virginia Tech jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Virginia Polytechnic Institute and State University
+    default_location: Blacksburg, VA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability|forest bioenergy
+    exclude_patterns:
+      - environmental services|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|administrator|veterinary|veterinarian|animal care|cage washer|web application|developer|clinical trials|budget analyst|student|internal|login|sign in|office assistant|project manager
+
   - id: aoyama-gakuin-university-official-links
     type: html
     parser: official_links

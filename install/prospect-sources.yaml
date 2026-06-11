@@ -1987,6 +1987,118 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|administrator
 
+  - id: texas-tech-university-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://ttu.peopleadmin.com/postings/all_jobs
+    name: Texas Tech University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Texas Tech University
+    default_location: Lubbock, TX
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: baylor-college-of-medicine-faculty-rss
+    type: rss
+    parser: institution_atom
+    url: https://jobs.bcm.edu/services/rss/category/?catid=7891500
+    name: Baylor College of Medicine faculty jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Baylor College of Medicine
+    default_location: Houston, TX
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: brigham-young-university-faculty-workday
+    type: workday
+    parser: workday
+    url: https://byu.wd1.myworkdayjobs.com/faculty-careers
+    name: Brigham Young University faculty jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Brigham Young University
+    default_location: Provo, UT
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-connecticut-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/967/cw/en-us/listing/
+    name: University of Connecticut jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Connecticut
+    default_location: Storrs, CT
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability|marine sciences
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-denver-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/885/cw/en-us/listing/
+    name: University of Denver jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Denver
+    default_location: Denver, CO
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: loyola-university-chicago-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://www.careers.luc.edu/postings/all_jobs
+    name: Loyola University Chicago jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Loyola University Chicago
+    default_location: Chicago, IL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: grinnell-college-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://grinnell.peopleadmin.com/postings/all_jobs
+    name: Grinnell College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Grinnell College
+    default_location: Grinnell, IA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: sarah-lawrence-college-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://slc.peopleadmin.com/postings/all_jobs
+    name: Sarah Lawrence College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Sarah Lawrence College
+    default_location: Bronxville, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: aoyama-gakuin-university-official-links
     type: html
     parser: official_links

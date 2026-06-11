@@ -2365,6 +2365,146 @@ sources:
     exclude_patterns:
       - environmental services|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|administrator|veterinary|veterinarian|animal care|cage washer|web application|developer|clinical trials|budget analyst|student|internal|login|sign in|office assistant|project manager
 
+  - id: tulane-university-oracle
+    type: oracle_cloud
+    parser: oracle_cloud
+    url: https://tulane-ibqejb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs
+    name: Tulane University academic jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Tulane University of Louisiana
+    default_location: New Orleans, LA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator
+
+  - id: knox-college-faculty-links
+    type: html
+    parser: official_links
+    url: https://www.knox.edu/employment-at-knox/faculty
+    name: Knox College faculty openings
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Knox College
+    default_location: Galesburg, IL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|Research & Creative Work|Faculty Directory
+
+  - id: macalester-college-faculty-links
+    type: html
+    parser: official_links
+    url: https://www.macalester.edu/provost/positions/
+    name: Macalester College faculty openings
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Macalester College
+    default_location: Saint Paul, MN
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|Faculty Directory|Career Center
+
+  - id: ohio-wesleyan-university-faculty-links
+    type: html
+    parser: official_links
+    url: https://www.owu.edu/about/offices-services-directory/human-resources/career-information/faculty-positions-for-the-2026-2027-academic-year/
+    name: Ohio Wesleyan University faculty positions
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Ohio Wesleyan University
+    default_location: Delaware, OH
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|Faculty & Staff|Ombuds|Job Openings|Smith Center
+
+  - id: reed-college-faculty-links
+    type: html
+    parser: official_links
+    url: https://www.reed.edu/dean_of_faculty/facsearch/index.html
+    name: Reed College faculty job opportunities
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Reed College
+    default_location: Portland, OR
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|Faculty & Staff|/sustainability/|Sustainability$
+
+  - id: rhodes-college-workday
+    type: workday
+    parser: workday
+    url: https://rhodes.wd5.myworkdayjobs.com/Rhodes_Careers
+    name: Rhodes College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Rhodes College
+    default_location: Memphis, TN
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator
+
+  - id: skidmore-college-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: http://jobs.skidmore.edu/postings/all_jobs
+    name: Skidmore College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Skidmore College
+    default_location: Saratoga Springs, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator
+
+  - id: whitman-college-faculty-links
+    type: html
+    parser: official_links
+    url: https://www.whitman.edu/provost/faculty-employment-opportunities
+    name: Whitman College faculty employment opportunities
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Whitman College
+    default_location: Walla Walla, WA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|Faculty Directory|Institutional Research|Research at Whitman|/sustainability/|Sustainability$
+
+  - id: wittenberg-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.wittenberg.edu/humanresources/employment-opportunities
+    name: Wittenberg University employment opportunities
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Wittenberg University
+    default_location: Springfield, OH
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator
+
+  - id: wofford-college-workday
+    type: workday
+    parser: workday
+    url: https://wofford.wd5.myworkdayjobs.com/Wofford
+    name: Wofford College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Wofford College
+    default_location: Spartanburg, SC
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator
+
   - id: aoyama-gakuin-university-official-links
     type: html
     parser: official_links

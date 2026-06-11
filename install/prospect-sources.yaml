@@ -2071,6 +2071,20 @@ sources:
     exclude_patterns:
       - 学内教員|応募書式|事務|職員|採用情報$|問い合わせ|FAQ|資料|証明|学生|卒業生
 
+  - id: nihon-university-commerce-official-links
+    type: html
+    parser: official_links
+    url: https://www.bus.nihon-u.ac.jp/recruit/
+    name: Nihon University College of Commerce faculty recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Nihon University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - 専任教員募集要項|JREC-IN|公募制
+    exclude_patterns:
+      - 教員一覧|募集要項・出願書類|入学試験|入学|大学院|履歴書|ダウンロード|職員|事務|採用情報$
+
   - id: ochanomizu-university-official-links
     type: html
     parser: official_links

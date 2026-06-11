@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from prospect.institutions import categories_for_job
 from prospect.sources import (
     SourceConfig,
     entry_to_job,
@@ -64,6 +65,71 @@ sources:
     assert source.search_text == "climate"
     assert source.include_patterns == ["faculty|postdoc"]
     assert source.exclude_patterns == ["adjunct"]
+
+
+def test_institution_atom_parser_uses_source_defaults():
+    source = SourceConfig(
+        id="dartmouth-peopleadmin",
+        type="rss",
+        parser="institution_atom",
+        url="https://searchjobs.dartmouth.edu/postings/all_jobs",
+        default_country="US",
+        default_institution_kind="r1",
+        default_institution="Dartmouth College",
+        default_location="Hanover, NH",
+    )
+    entry = {
+        "title": "Research Scientist",
+        "link": "https://searchjobs.dartmouth.edu/postings/12345",
+        "id": "https://searchjobs.dartmouth.edu/postings/12345",
+        "summary": "Research in climate dynamics.",
+    }
+
+    [job] = list(poll_entries([entry], source))
+
+    assert job.institution == "Dartmouth College"
+    assert job.country == "US"
+    assert job.location == "Hanover, NH"
+    assert job.institution_kind == "r1"
+    assert categories_for_job(job) == ["r1"]
+
+
+def test_institution_atom_parser_applies_source_patterns():
+    source = SourceConfig(
+        id="dartmouth-peopleadmin",
+        type="rss",
+        parser="institution_atom",
+        url="https://searchjobs.dartmouth.edu/postings/all_jobs",
+        default_country="US",
+        default_institution_kind="r1",
+        default_institution="Dartmouth College",
+        include_patterns=["climate"],
+        exclude_patterns=["parking"],
+    )
+    entries = [
+        {
+            "title": "Research Scientist",
+            "link": "https://searchjobs.dartmouth.edu/postings/12345",
+            "id": "https://searchjobs.dartmouth.edu/postings/12345",
+            "summary": "Research in climate dynamics.",
+        },
+        {
+            "title": "Parking Coordinator",
+            "link": "https://searchjobs.dartmouth.edu/postings/67890",
+            "id": "https://searchjobs.dartmouth.edu/postings/67890",
+            "summary": "Coordinate parking during all campus weather.",
+        },
+        {
+            "title": "Senior Director, Learning & Institutional Impact",
+            "link": "https://searchjobs.dartmouth.edu/postings/99999",
+            "id": "https://searchjobs.dartmouth.edu/postings/99999",
+            "summary": "Assess campus climate and institutional programs.",
+        },
+    ]
+
+    [job] = list(poll_entries(entries, source))
+
+    assert job.title == "Research Scientist"
 
 
 def test_agu_parser_splits_institution_from_title():

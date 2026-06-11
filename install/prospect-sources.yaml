@@ -693,6 +693,33 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: dartmouth-college-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://searchjobs.dartmouth.edu/postings/all_jobs
+    name: Dartmouth College jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Dartmouth College
+    default_location: Hanover, NH
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: dickinson-college-workday
+    type: workday
+    parser: workday
+    url: https://dickinson.wd108.myworkdayjobs.com/Jobs
+    name: Dickinson College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Dickinson College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: jamstec-json
     type: json
     parser: jamstec_jobs

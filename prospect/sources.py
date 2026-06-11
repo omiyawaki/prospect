@@ -246,6 +246,30 @@ def _generic_entry_to_job(entry, source: SourceConfig) -> JobPosting:
     return _job_from_entry(entry, source)
 
 
+def _institution_atom_entry_to_job(entry, source: SourceConfig) -> Optional[JobPosting]:
+    job = _job_from_entry(
+        entry,
+        source,
+        institution=source.default_institution or None,
+        country=source.default_country,
+        location=source.default_location,
+    )
+    summary_values = (
+        job.title,
+        job.institution,
+        job.location,
+        job.department,
+        job.url,
+    )
+    if not source.include_patterns:
+        return job if _source_allows(source, *summary_values, job.description) else None
+    if _source_allows(source, *summary_values):
+        return job
+    if not _WORKDAY_DETAIL_MATCH_TITLE_RE.search(job.title):
+        return None
+    return job if _source_allows(source, *summary_values, job.description) else None
+
+
 def _agu_madgex_entry_to_job(entry, source: SourceConfig) -> Optional[JobPosting]:
     raw_title = entry.get("title") or "(untitled job)"
     institution = None
@@ -339,6 +363,8 @@ def _rmets_entry_to_job(entry, source: SourceConfig) -> Optional[JobPosting]:
 def entry_to_job(entry, source: SourceConfig) -> Optional[JobPosting]:
     if source.parser == "generic":
         return _generic_entry_to_job(entry, source)
+    if source.parser == "institution_atom":
+        return _institution_atom_entry_to_job(entry, source)
     if source.parser == "agu_madgex":
         return _agu_madgex_entry_to_job(entry, source)
     if source.parser == "egu":

@@ -1395,6 +1395,174 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: new-mexico-state-university-main-campus-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/1134/cw/en-us/listing/
+    name: New Mexico State University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: New Mexico State University-Main Campus
+    default_location: Las Cruces, NM
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-north-dakota-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/1132/cw/en-us/listing/
+    name: University of North Dakota jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of North Dakota
+    default_location: Grand Forks, ND
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-north-texas-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/1151/cw/en-us/listing/
+    name: University of North Texas jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of North Texas
+    default_location: Denton, TX
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-massachusetts-boston-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/822/boston/en-us/listing/
+    name: University of Massachusetts-Boston jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Massachusetts-Boston
+    default_location: Boston, MA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-massachusetts-amherst-pageup
+    type: html
+    parser: pageup_listing
+    url: https://career.umass.edu/amherst/en-us/listing/
+    name: University of Massachusetts-Amherst jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Massachusetts-Amherst
+    default_location: Amherst, MA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: the-university-of-texas-at-dallas-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://jobs.utdallas.edu/postings/all_jobs
+    name: The University of Texas at Dallas jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: The University of Texas at Dallas
+    default_location: Richardson, TX
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: bates-college-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/980/cw/en-us/listing/
+    name: Bates College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Bates College
+    default_location: Lewiston, ME
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: wesleyan-university-workday
+    type: workday
+    parser: workday
+    url: https://wesleyan.wd5.myworkdayjobs.com/careers
+    name: Wesleyan University jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Wesleyan University
+    default_location: Middletown, CT
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: washington-lee-university-workday
+    type: workday
+    parser: workday
+    url: https://wlu.wd5.myworkdayjobs.com/WLUCareers
+    name: Washington & Lee University jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Washington & Lee University
+    default_location: Lexington, VA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: muhlenberg-college-workday
+    type: workday
+    parser: workday
+    url: https://muhlenberg.wd1.myworkdayjobs.com/MuhlenbergCareers
+    name: Muhlenberg College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Muhlenberg College
+    default_location: Allentown, PA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: trinity-university-workday
+    type: workday
+    parser: workday
+    url: https://trinity.wd1.myworkdayjobs.com/Trinity_University
+    name: Trinity University jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Trinity University
+    default_location: San Antonio, TX
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: union-college-workday
+    type: workday
+    parser: workday
+    url: https://unioncollege.wd5.myworkdayjobs.com/UnionCollegeCareers
+    name: Union College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Union College
+    default_location: Schenectady, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: baylor-university-oracle
     type: oracle_cloud
     parser: oracle_cloud

@@ -1199,6 +1199,34 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: colgate-university-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://careers.colgate.edu/postings/all_jobs
+    name: Colgate University jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Colgate University
+    default_location: Hamilton, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: oregon-state-university-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://jobs.oregonstate.edu/postings/all_jobs
+    name: Oregon State University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Oregon State University
+    default_location: Corvallis, OR
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: baylor-university-oracle
     type: oracle_cloud
     parser: oracle_cloud

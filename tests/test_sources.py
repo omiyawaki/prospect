@@ -1200,6 +1200,53 @@ def test_poll_source_dispatches_official_links(monkeypatch):
     assert job.url == "https://example.jp/jobs/researcher.html"
 
 
+def test_poll_source_dispatches_princeton_acadhire(monkeypatch):
+    source = SourceConfig(
+        id="princeton-acadhire",
+        type="html",
+        parser="princeton_acadhire",
+        url="https://puwebp.princeton.edu/AcadHire/apply/",
+        default_country="US",
+        default_institution_kind="r1",
+        default_institution="Princeton University",
+        default_location="Princeton, NJ",
+        include_patterns=["climate|earth|geoscience"],
+        exclude_patterns=["administrator"],
+    )
+    html = """
+<table>
+  <tr><td>
+    <div>
+      <span class="jobTitle">Postdoctoral Research Associate</span>
+      <a href="/AcadHire/apply/application.xhtml?listingId=39502" class="btn btn-primary">Apply</a>
+    </div>
+    <div>D-26-GEO-00001 | Geosciences | Research | Listing Published 08/01/2025 | Last Updated 05/14/2026 | Posting Expires 08/01/2099 11:59 PM, EDT</div>
+    <pre class="listing-description">Work on climate and earth system science.</pre>
+  </td></tr>
+  <tr><td>
+    <div>
+      <span class="jobTitle">Department Administrator</span>
+      <a href="/AcadHire/apply/application.xhtml?listingId=39503" class="btn btn-primary">Apply</a>
+    </div>
+    <div>D-26-ADM-00001 | Administration | Staff | Posting Expires 09/01/2099 11:59 PM, EDT</div>
+    <pre class="listing-description">Coordinate earth science office operations.</pre>
+  </td></tr>
+</table>
+"""
+    monkeypatch.setattr("prospect.sources._fetch_text", lambda url, timeout=30.0: html)
+
+    [job] = list(poll_source(source))
+
+    assert job.title == "Postdoctoral Research Associate"
+    assert job.institution == "Princeton University"
+    assert job.department == "Geosciences"
+    assert job.institution_kind == "r1"
+    assert job.url == "https://puwebp.princeton.edu/AcadHire/apply/application.xhtml?listingId=39502"
+    assert job.posted_at.isoformat() == "2025-08-01"
+    assert job.deadline.isoformat() == "2099-08-01"
+    assert job.description == "Work on climate and earth system science."
+
+
 def test_poll_source_dispatches_jamstec_json(monkeypatch):
     source = SourceConfig(
         id="jamstec-json",

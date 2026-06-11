@@ -155,6 +155,15 @@ def _slash_date(raw: str | None) -> Optional[date]:
         return None
 
 
+def _month_day_year_date(raw: str | None) -> Optional[date]:
+    if not raw:
+        return None
+    try:
+        return datetime.strptime(raw.strip(), "%m/%d/%Y").date()
+    except ValueError:
+        return None
+
+
 def _pageup_date(raw: str | None) -> Optional[date]:
     if not raw:
         return None
@@ -880,6 +889,82 @@ class _OfficialLinksParser(HTMLParser):
         self._parts = []
 
 
+class _PrincetonAcadHireParser(HTMLParser):
+    def __init__(self, base_url: str):
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.rows: list[dict[str, str]] = []
+        self._row: Optional[dict[str, str]] = None
+        self._in_title = False
+        self._title_parts: list[str] = []
+        self._in_description = False
+        self._description_parts: list[str] = []
+        self._div_depth = 0
+        self._div_parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
+        attrs_dict = {key: value or "" for key, value in attrs}
+        classes = set(attrs_dict.get("class", "").split())
+        if tag == "tr":
+            self._row = {}
+            return
+        if self._row is None:
+            return
+        if tag == "span" and "jobTitle" in classes:
+            self._in_title = True
+            self._title_parts = []
+            return
+        if tag == "a" and attrs_dict.get("href") and "btn-primary" in classes:
+            self._row["url"] = urllib.parse.urljoin(self.base_url, attrs_dict["href"])
+            return
+        if tag == "pre" and "listing-description" in classes:
+            self._in_description = True
+            self._description_parts = []
+            return
+        if tag == "div":
+            self._div_depth += 1
+            self._div_parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self._in_title:
+            self._title_parts.append(data)
+        if self._in_description:
+            self._description_parts.append(data)
+        if self._row is not None and self._div_depth:
+            self._div_parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if self._row is None:
+            return
+        if tag == "span" and self._in_title:
+            self._row["title"] = _clean_text(" ".join(self._title_parts))
+            self._in_title = False
+            self._title_parts = []
+            return
+        if tag == "pre" and self._in_description:
+            self._row["description"] = _clean_text(" ".join(self._description_parts))
+            self._in_description = False
+            self._description_parts = []
+            return
+        if tag == "div" and self._div_depth:
+            text = _clean_text(" ".join(self._div_parts))
+            if "|" in text and ("Listing Published" in text or "Posting Expires" in text):
+                self._row["metadata"] = text
+            self._div_depth -= 1
+            self._div_parts = []
+            return
+        if tag == "tr":
+            if self._row.get("title") and self._row.get("url"):
+                self.rows.append(self._row)
+            self._row = None
+            self._in_title = False
+            self._title_parts = []
+            self._in_description = False
+            self._description_parts = []
+            self._div_depth = 0
+            self._div_parts = []
+
+
 def _first(values: object) -> str:
     if isinstance(values, list) and values:
         return values[0]
@@ -1231,6 +1316,49 @@ def parse_official_link_jobs(html: str, source: SourceConfig) -> Iterator[JobPos
 def poll_official_links(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
     html = _fetch_text(source.url, timeout=timeout)
     yield from parse_official_link_jobs(html, source)
+
+
+def _princeton_metadata_value(metadata: str, label: str) -> Optional[date]:
+    match = re.search(rf"\b{re.escape(label)}\s+(\d{{2}}/\d{{2}}/\d{{4}})", metadata)
+    return _month_day_year_date(match.group(1)) if match else None
+
+
+def _princeton_department(metadata: str, source: SourceConfig) -> Optional[str]:
+    parts = [part.strip() for part in metadata.split("|") if part.strip()]
+    return parts[1] if len(parts) > 1 else source.default_department or None
+
+
+def parse_princeton_acadhire_jobs(html: str, source: SourceConfig) -> Iterator[JobPosting]:
+    parser = _PrincetonAcadHireParser(source.url)
+    parser.feed(html)
+    for row in parser.rows:
+        title = row["title"]
+        url = row["url"]
+        metadata = row.get("metadata", "")
+        description = row.get("description", "")
+        if not _source_allows(source, title, metadata, description, url):
+            continue
+        yield enrich_job(JobPosting(
+            job_id="Candidate",
+            title=title,
+            institution=source.default_institution or source.name or source.id,
+            country=source.default_country,
+            location=source.default_location,
+            department=_princeton_department(metadata, source),
+            institution_kind=source.default_institution_kind,
+            url=url,
+            source=source.id,
+            external_id=_pageup_external_id(url),
+            posted_at=_princeton_metadata_value(metadata, "Listing Published"),
+            deadline=_princeton_metadata_value(metadata, "Posting Expires"),
+            description=description or None,
+            source_fetched_at=date.today(),
+        ))
+
+
+def poll_princeton_acadhire(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
+    html = _fetch_text(source.url, timeout=timeout)
+    yield from parse_princeton_acadhire_jobs(html, source)
 
 
 def parse_jamstec_jobs(data: dict, source: SourceConfig) -> Iterator[JobPosting]:
@@ -1701,6 +1829,9 @@ def poll_source(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobP
         return
     if source.type == "html" and source.parser == "official_links":
         yield from poll_official_links(source, timeout=timeout)
+        return
+    if source.type == "html" and source.parser == "princeton_acadhire":
+        yield from poll_princeton_acadhire(source, timeout=timeout)
         return
     if source.type == "json" and source.parser == "jamstec_jobs":
         yield from poll_jamstec_jobs(source, timeout=timeout)

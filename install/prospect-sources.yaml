@@ -1875,6 +1875,62 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: harvard-university-academic-positions
+    type: rss
+    parser: institution_atom
+    url: https://academicpositions.harvard.edu/postings/all_jobs.atom
+    name: Harvard University academic positions
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Harvard University
+    default_location: Cambridge, MA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: massachusetts-institute-of-technology-faculty-searches
+    type: html
+    parser: official_links
+    url: https://faculty-searches.mit.edu/soe
+    name: MIT School of Engineering faculty searches
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Massachusetts Institute of Technology
+    default_location: Cambridge, MA
+    include_patterns:
+      - Civil and Environmental|earth|atmospher|ocean|climate|geoscience|environmental engineering|planetary|faculty position|tenure-track
+    exclude_patterns:
+      - letters|recommendation|login|applicant|School of Engineering$|SCC Home|engineering\.mit\.edu|computing\.mit\.edu
+
+  - id: princeton-university-acadhire
+    type: html
+    parser: princeton_acadhire
+    url: https://puwebp.princeton.edu/AcadHire/apply/
+    name: Princeton University academic jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Princeton University
+    default_location: Princeton, NJ
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: stanford-university-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/1054/cw/en-us/listing/
+    name: Stanford University faculty positions
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Stanford University
+    default_location: Stanford, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: aoyama-gakuin-university-official-links
     type: html
     parser: official_links

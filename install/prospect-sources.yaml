@@ -1283,6 +1283,118 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: mississippi-state-university-pageup
+    type: html
+    parser: pageup_listing
+    url: https://explore.msujobs.msstate.edu/en-us/listing/
+    name: Mississippi State University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Mississippi State University
+    default_location: Starkville, MS
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-florida-pageup
+    type: html
+    parser: pageup_listing
+    url: https://explore.jobs.ufl.edu/en-us/listing/
+    name: University of Florida jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Florida
+    default_location: Gainesville, FL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-delaware-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.udel.edu/en-us/listing/
+    name: University of Delaware jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Delaware
+    default_location: Newark, DE
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: ohio-university-main-campus-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://www.ohiouniversityjobs.com/postings/all_jobs
+    name: Ohio University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Ohio University-Main Campus
+    default_location: Athens, OH
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-dayton-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/875/cw/en-us/listing/
+    name: University of Dayton jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Dayton
+    default_location: Dayton, OH
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: vassar-college-workday
+    type: workday
+    parser: workday
+    url: https://vassar.wd1.myworkdayjobs.com/en-US/Vassar-External
+    name: Vassar College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Vassar College
+    default_location: Poughkeepsie, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: mount-holyoke-college-workday
+    type: workday
+    parser: workday
+    url: https://mtholyoke.wd5.myworkdayjobs.com/External
+    name: Mount Holyoke College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Mount Holyoke College
+    default_location: South Hadley, MA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-richmond-workday
+    type: workday
+    parser: workday
+    url: https://richmond.wd5.myworkdayjobs.com/staff_faculty
+    name: University of Richmond jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: University of Richmond
+    default_location: Richmond, VA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: baylor-university-oracle
     type: oracle_cloud
     parser: oracle_cloud
@@ -1330,6 +1442,20 @@ sources:
     default_country: US
     default_institution_kind: r1
     default_institution: University of Memphis
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: the-university-of-tennessee-knoxville-oracle
+    type: oracle_cloud
+    parser: oracle_cloud
+    url: https://fa-ewlq-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs
+    name: The University of Tennessee-Knoxville jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: The University of Tennessee-Knoxville
+    default_location: Knoxville, TN
     include_patterns:
       - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
     exclude_patterns:

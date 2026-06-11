@@ -845,6 +845,160 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: north-carolina-state-university-at-raleigh-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://jobs.ncsu.edu/postings/all_jobs
+    name: North Carolina State University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: North Carolina State University at Raleigh
+    default_location: Raleigh, NC
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: old-dominion-university-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://jobs.odu.edu/postings/all_jobs
+    name: Old Dominion University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Old Dominion University
+    default_location: Norfolk, VA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-california-berkeley-ucrecruit
+    type: rss
+    parser: institution_atom
+    url: https://aprecruit.berkeley.edu/apply.atom
+    name: University of California Berkeley academic jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of California-Berkeley
+    default_location: Berkeley, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-california-davis-ucrecruit
+    type: rss
+    parser: institution_atom
+    url: https://recruit.ucdavis.edu/apply.atom
+    name: University of California Davis academic jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of California-Davis
+    default_location: Davis, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-california-irvine-ucrecruit
+    type: rss
+    parser: institution_atom
+    url: https://recruit.ap.uci.edu/apply.atom
+    name: University of California Irvine academic jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of California-Irvine
+    default_location: Irvine, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-california-los-angeles-ucrecruit
+    type: rss
+    parser: institution_atom
+    url: https://recruit.apo.ucla.edu/apply.atom
+    name: University of California Los Angeles academic jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of California-Los Angeles
+    default_location: Los Angeles, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-california-merced-ucrecruit
+    type: rss
+    parser: institution_atom
+    url: https://aprecruit.ucmerced.edu/apply.atom
+    name: University of California Merced academic jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of California-Merced
+    default_location: Merced, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-california-riverside-ucrecruit
+    type: rss
+    parser: institution_atom
+    url: https://aprecruit.ucr.edu/apply.atom
+    name: University of California Riverside academic jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of California-Riverside
+    default_location: Riverside, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-california-san-diego-ucrecruit
+    type: rss
+    parser: institution_atom
+    url: https://apol-recruit.ucsd.edu/apply.atom
+    name: University of California San Diego academic jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of California-San Diego
+    default_location: San Diego, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-california-santa-barbara-ucrecruit
+    type: rss
+    parser: institution_atom
+    url: https://recruit.ap.ucsb.edu/apply.atom
+    name: University of California Santa Barbara academic jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of California-Santa Barbara
+    default_location: Santa Barbara, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-california-santa-cruz-ucrecruit
+    type: rss
+    parser: institution_atom
+    url: https://recruit.ucsc.edu/apply.atom
+    name: University of California Santa Cruz academic jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of California-Santa Cruz
+    default_location: Santa Cruz, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: montana-state-university-peopleadmin
     type: rss
     parser: institution_atom

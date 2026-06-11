@@ -1791,6 +1791,90 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: syracuse-university-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://www.sujobopps.com/postings/all_jobs
+    name: Syracuse University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Syracuse University
+    default_location: Syracuse, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-nebraska-lincoln-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://employment.unl.edu/postings/all_jobs
+    name: University of Nebraska-Lincoln jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Nebraska-Lincoln
+    default_location: Lincoln, NE
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-nebraska-medical-center-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://unmc.peopleadmin.com/postings/all_jobs
+    name: University of Nebraska Medical Center jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Nebraska Medical Center
+    default_location: Omaha, NE
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: hope-college-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://jobs.hope.edu/postings/all_jobs
+    name: Hope College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Hope College
+    default_location: Holland, MI
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: juniata-college-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://juniata.peopleadmin.com/postings/all_jobs
+    name: Juniata College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Juniata College
+    default_location: Huntingdon, PA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: morehouse-college-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://morehouse.peopleadmin.com/postings/all_jobs
+    name: Morehouse College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Morehouse College
+    default_location: Atlanta, GA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: aoyama-gakuin-university-official-links
     type: html
     parser: official_links

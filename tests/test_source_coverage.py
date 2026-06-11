@@ -75,19 +75,19 @@ def test_install_seed_has_aggregate_coverage_for_all_catalog_entries():
     report = coverage_report(sources)
 
     assert report["summary"]["total"] == 347
-    assert report["summary"]["direct"] == 176
-    assert report["summary"]["aggregate_only"] == 171
+    assert report["summary"]["direct"] == 182
+    assert report["summary"]["aggregate_only"] == 165
     assert report["summary"]["missing"] == 0
     assert report["summary"]["by_category"]["r1"] == {
         "total": 187,
-        "direct": 94,
-        "aggregate_only": 93,
+        "direct": 97,
+        "aggregate_only": 90,
         "missing": 0,
     }
     assert report["summary"]["by_category"]["slac"] == {
         "total": 111,
-        "direct": 34,
-        "aggregate_only": 77,
+        "direct": 37,
+        "aggregate_only": 74,
         "missing": 0,
     }
     assert report["summary"]["by_category"]["tokyo"] == {

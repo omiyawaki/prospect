@@ -873,6 +873,48 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: university-of-georgia-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://www.ugajobsearch.com/postings/all_jobs
+    name: University of Georgia jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Georgia
+    default_location: Athens, GA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-mississippi-staff-workday
+    type: workday
+    parser: workday
+    url: https://olemiss.wd12.myworkdayjobs.com/External__Staff
+    name: University of Mississippi staff jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Mississippi
+    default_location: University, MS
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-mississippi-faculty-workday
+    type: workday
+    parser: workday
+    url: https://olemiss.wd12.myworkdayjobs.com/External__Faculty
+    name: University of Mississippi faculty jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Mississippi
+    default_location: University, MS
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: university-of-california-berkeley-ucrecruit
     type: rss
     parser: institution_atom

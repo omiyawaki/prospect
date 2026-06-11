@@ -720,6 +720,149 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: east-carolina-university-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://ecu.peopleadmin.com/postings/all_jobs
+    name: East Carolina University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: East Carolina University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: montana-state-university-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://jobs.montana.edu/postings/all_jobs
+    name: Montana State University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Montana State University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: the-university-of-texas-at-arlington-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://uta.peopleadmin.com/postings/all_jobs
+    name: The University of Texas at Arlington jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: The University of Texas at Arlington
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-idaho-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://uidaho.peopleadmin.com/postings/all_jobs
+    name: University of Idaho jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Idaho
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-south-carolina-columbia-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://uscjobs.sc.edu/postings/all_jobs
+    name: University of South Carolina-Columbia jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of South Carolina-Columbia
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: bowdoin-college-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://careers.bowdoin.edu/postings/all_jobs
+    name: Bowdoin College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Bowdoin College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: gettysburg-college-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://gettysburg.peopleadmin.com/postings/all_jobs
+    name: Gettysburg College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Gettysburg College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: lawrence-university-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://lawrence.peopleadmin.com/postings/all_jobs
+    name: Lawrence University jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Lawrence University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: oberlin-college-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://jobs.oberlin.edu/postings/all_jobs
+    name: Oberlin College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Oberlin College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: st-lawrence-university-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://employment.stlawu.edu/postings/all_jobs
+    name: St. Lawrence University jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: St. Lawrence University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: wheaton-college-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://jobs.wheatoncollege.edu/postings/all_jobs
+    name: Wheaton College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Wheaton College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: jamstec-json
     type: json
     parser: jamstec_jobs

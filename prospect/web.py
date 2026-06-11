@@ -13,6 +13,7 @@ from urllib.parse import unquote
 
 from prospect.filters import screen_verdict
 from prospect.index import Index
+from prospect.institutions import categories_for_job, infer_institution_kind
 from prospect.store import Library
 
 
@@ -37,6 +38,8 @@ def _job_summary(job) -> dict:
         "institution": job.institution,
         "country": job.country,
         "location": job.location,
+        "institution_kind": infer_institution_kind(job) or job.institution_kind,
+        "categories": categories_for_job(job),
         "deadline": job.deadline.isoformat() if job.deadline else None,
         "status": job.status,
         "screen_fit": job.screen_fit,
@@ -53,7 +56,6 @@ def _job_detail(job) -> dict:
         "department": job.department,
         "rank": job.rank,
         "appointment_type": job.appointment_type,
-        "institution_kind": job.institution_kind,
         "url": job.url,
         "source": job.source,
         "external_id": job.external_id,

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 
+from prospect.institutions import infer_institution_kind, is_tokyo_metro
 from prospect.schema import JobPosting
 
 
@@ -20,13 +21,6 @@ class EligibilityVerdict:
 
 US_ALLOWED_INSTITUTION_KINDS = {"r1", "slac"}
 UNKNOWN_INSTITUTION_KINDS = {"", "unknown", None}
-
-TOKYO_METRO_TERMS = {
-    "tokyo", "tokyo-to", "bunkyo", "kashiwa", "mitaka",
-    "kanagawa", "yokohama", "kawasaki", "saitama", "chiba",
-    "東京", "東京都", "文京", "三鷹", "柏",
-    "神奈川", "横浜", "川崎", "埼玉", "千葉",
-}
 
 TEACHING_ONLY_TERMS = {
     "lecturer", "instructor", "teaching professor", "teaching assistant professor",
@@ -103,11 +97,6 @@ def _associate_or_full_only(text: str) -> bool:
     return _has_any(text, full_terms)
 
 
-def is_tokyo_metro(location: str) -> bool:
-    loc = location.casefold()
-    return any(term.casefold() in loc for term in TOKYO_METRO_TERMS)
-
-
 def evaluate(job: JobPosting) -> EligibilityVerdict:
     reasons: list[str] = []
     flags: list[str] = []
@@ -171,7 +160,7 @@ def evaluate(job: JobPosting) -> EligibilityVerdict:
     reasons.append("assistant/open-rank/research signal")
 
     if job.country == "US":
-        kind = (job.institution_kind or "unknown").casefold()
+        kind = (infer_institution_kind(job) or "unknown").casefold()
         if kind in US_ALLOWED_INSTITUTION_KINDS:
             reasons.append(f"US institution classified as {kind.upper()}")
         elif kind in UNKNOWN_INSTITUTION_KINDS:

@@ -18,6 +18,7 @@ from typing import Iterable, Iterator, Optional
 
 from ruamel.yaml import YAML
 
+from prospect.institutions import enrich_job
 from prospect.schema import JobPosting
 
 
@@ -342,7 +343,7 @@ def poll_entries(entries: Iterable, source: SourceConfig) -> Iterator[JobPosting
     for entry in entries:
         job = entry_to_job(entry, source)
         if job is not None:
-            yield job
+            yield enrich_job(job)
 
 
 def _fetch_text(url: str, *, timeout: float = 30.0) -> str:
@@ -737,7 +738,7 @@ def parse_columbia_pageup_jobs(
         )
         if detail_html_by_url and url in detail_html_by_url:
             _apply_columbia_pageup_detail(job, detail_html_by_url[url])
-        yield job
+        yield enrich_job(job)
 
 
 def poll_columbia_pageup(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
@@ -757,7 +758,7 @@ def poll_columbia_pageup(source: SourceConfig, *, timeout: float = 30.0) -> Iter
                 detail_html = ""
             if detail_html and "AwsWafIntegration" not in detail_html:
                 _apply_columbia_pageup_detail(job, detail_html)
-        yield job
+        yield enrich_job(job)
 
 
 def _sitemap_locs(xml_text: str) -> list[str]:
@@ -802,7 +803,7 @@ def poll_columbia_pageup_sitemap(
             _fetch_url_for_source_host(source.url, public_url),
             timeout=timeout,
         )
-        yield _columbia_pageup_job_from_detail(public_url, source, detail_html)
+        yield enrich_job(_columbia_pageup_job_from_detail(public_url, source, detail_html))
 
 
 def _fetch_json(
@@ -983,7 +984,7 @@ def poll_workday(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[Job
                     detail = {}
             job = _workday_job_from_detail(source, listing, detail)
             if _source_allows(source, job.title, job.location, job.url, job.description):
-                yield job
+                yield enrich_job(job)
         offset += len(postings)
 
 
@@ -1024,7 +1025,7 @@ def poll_jobposting_sitemap(source: SourceConfig, *, timeout: float = 30.0) -> I
             continue
         job = _job_from_jobposting_json_ld(public_url, source, detail)
         if _source_allows(source, job.title, job.institution, job.location, job.url, job.description):
-            yield job
+            yield enrich_job(job)
 
 
 def poll_source(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:

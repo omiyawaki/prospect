@@ -747,6 +747,104 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: auburn-university-staff-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://www.auemployment.com/postings/all_jobs
+    name: Auburn University staff jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Auburn University
+    default_location: Auburn, AL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: auburn-university-faculty-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://aufacultypositions.peopleadmin.com/postings/all_jobs
+    name: Auburn University faculty jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Auburn University
+    default_location: Auburn, AL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: the-university-of-alabama-faculty-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://facultyjobs.ua.edu/postings/all_jobs
+    name: The University of Alabama faculty jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: The University of Alabama
+    default_location: Tuscaloosa, AL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-alabama-at-birmingham-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://uab.peopleadmin.com/postings/all_jobs
+    name: University of Alabama at Birmingham jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Alabama at Birmingham
+    default_location: Birmingham, AL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: george-washington-university-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://www.gwu.jobs/postings/all_jobs
+    name: George Washington University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: George Washington University
+    default_location: Washington, DC
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-north-carolina-at-chapel-hill-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://unc.peopleadmin.com/postings/all_jobs
+    name: University of North Carolina at Chapel Hill jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of North Carolina at Chapel Hill
+    default_location: Chapel Hill, NC
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-utah-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://utah.peopleadmin.com/postings/all_jobs
+    name: University of Utah jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Utah
+    default_location: Salt Lake City, UT
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: montana-state-university-peopleadmin
     type: rss
     parser: institution_atom

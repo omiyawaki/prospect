@@ -1241,6 +1241,48 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: university-of-rhode-island-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://jobs.uri.edu/postings/all_jobs
+    name: University of Rhode Island jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Rhode Island
+    default_location: Kingston, RI
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-at-buffalo-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://www.ubjobs.buffalo.edu/postings/all_jobs
+    name: University at Buffalo jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University at Buffalo
+    default_location: Buffalo, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-north-carolina-at-charlotte-peopleadmin
+    type: rss
+    parser: institution_atom
+    url: https://jobs.charlotte.edu/postings/all_jobs
+    name: University of North Carolina at Charlotte jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of North Carolina at Charlotte
+    default_location: Charlotte, NC
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: baylor-university-oracle
     type: oracle_cloud
     parser: oracle_cloud

@@ -2659,6 +2659,160 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff
 
+  - id: albion-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.albion.edu/offices/human-resources/jobs/
+    name: Albion College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Albion College
+    default_location: Albion, MI
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: augustana-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.augustana.edu/about-us/offices/hr/employment/opportunities
+    name: Augustana College employment opportunities
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Augustana College
+    default_location: Rock Island, IL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$|Fryxell Geology Museum
+
+  - id: bennington-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.bennington.edu/employment-opportunities
+    name: Bennington College employment opportunities
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Bennington College
+    default_location: Bennington, VT
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: berea-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.schooljobs.com/careers/berea
+    name: Berea College open positions
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Berea College
+    default_location: Berea, KY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: drew-university-official-links
+    type: html
+    parser: official_links
+    url: https://drew.edu/about/human-resources/employment-opportunities/
+    name: Drew University employment opportunities
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Drew University
+    default_location: Madison, NJ
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: lake-forest-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.lakeforest.edu/offices-and-departments/human-resources/lake-forest-college-employment
+    name: Lake Forest College employment
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Lake Forest College
+    default_location: Lake Forest, IL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$|Digital Chicago|Campus Ecosystems|Green Groups|Recycling FAQs|Environmental Studies|Chicago Fellows|Windy City|Events
+
+  - id: lycoming-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.lycoming.edu/human-resources/employment-opportunities.aspx
+    name: Lycoming College employment opportunities
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Lycoming College
+    default_location: Williamsport, PA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: monmouth-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.monmouthcollege.edu/offices/hr/employment-opportunities/
+    name: Monmouth College employment opportunities
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Monmouth College
+    default_location: Monmouth, IL
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: saint-johns-college-official-links
+    type: html
+    parser: official_links
+    url: https://www.sjc.edu/annapolis-job-openings
+    name: St. John's College Annapolis job openings
+    default_country: US
+    default_institution_kind: slac
+    default_institution: St. John's College
+    default_location: Annapolis, MD
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: susquehanna-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.schooljobs.com/careers/susqu
+    name: Susquehanna University job openings
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Susquehanna University
+    default_location: Selinsgrove, PA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
+  - id: university-of-redlands-official-links
+    type: html
+    parser: official_links
+    url: https://recruiting2.ultipro.com/UNI1089UOR/JobBoard/6af23b67-9dd3-4a6a-bda1-676b92a4fcb4/?q=&o=postedDateDesc&w=&wc=&we=&wpst=
+    name: University of Redlands open positions
+    default_country: US
+    default_institution_kind: slac
+    default_institution: University of Redlands
+    default_location: Redlands, CA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|student|internal|login|sign in|administrator|career center|internship|faculty directory|faculty & staff|/sustainability/|Sustainability$
+
   - id: aoyama-gakuin-university-official-links
     type: html
     parser: official_links

@@ -1124,6 +1124,148 @@ def poll_jamstec_jobs(source: SourceConfig, *, timeout: float = 30.0) -> Iterato
     yield from parse_jamstec_jobs(data, source)
 
 
+def _oracle_site_metadata(source: SourceConfig, *, timeout: float = 30.0) -> tuple[str, str]:
+    html = _fetch_text(source.url, timeout=timeout)
+    api_match = re.search(r'data-apibaseurl="([^"]+)"', html)
+    site_match = re.search(r'data-sitenumber="([^"]+)"', html)
+    parsed = urllib.parse.urlparse(api_match.group(1) if api_match else source.url)
+    netloc = parsed.netloc
+    if netloc.endswith(":443"):
+        netloc = netloc[:-4]
+    api_base = urllib.parse.urlunparse((parsed.scheme or "https", netloc, "", "", "", ""))
+    site_number = site_match.group(1) if site_match else ""
+    if not site_number:
+        site_path = urllib.parse.urlparse(source.url).path
+        match = re.search(r"/sites/([^/]+)", site_path)
+        site_number = match.group(1) if match else ""
+    if not site_number:
+        raise ValueError(f"Oracle Cloud source is missing site number: {source.id}")
+    return api_base.rstrip("/"), site_number
+
+
+def _oracle_public_base(source: SourceConfig) -> str:
+    url = source.url.rstrip("/")
+    if url.endswith("/jobs"):
+        return url[:-5]
+    return url
+
+
+def _oracle_resource_url(api_base: str, resource: str, params: dict[str, str]) -> str:
+    return (
+        f"{api_base}/hcmRestApi/resources/latest/{resource}?"
+        f"{urllib.parse.urlencode(params)}"
+    )
+
+
+def _oracle_detail(api_base: str, site_number: str, job_id: str, *, timeout: float = 30.0) -> dict:
+    url = _oracle_resource_url(api_base, "recruitingCEJobRequisitionDetails", {
+        "finder": f"ById;siteNumber={site_number},Id={job_id}",
+        "onlyData": "true",
+    })
+    data = _fetch_json(url, timeout=timeout)
+    items = data.get("items")
+    if isinstance(items, list) and items and isinstance(items[0], dict):
+        return items[0]
+    return {}
+
+
+def _oracle_job_from_detail(
+    source: SourceConfig,
+    listing: dict,
+    detail: dict,
+    public_base: str,
+) -> JobPosting:
+    job_id = str(detail.get("Id") or listing.get("Id") or "").strip()
+    description = detail.get("ExternalDescriptionStr") or listing.get("ShortDescriptionStr")
+    return JobPosting(
+        job_id="Candidate",
+        title=_clean_text(str(detail.get("Title") or listing.get("Title") or "(untitled job)")),
+        institution=source.default_institution or source.name or source.id,
+        country=str(
+            detail.get("PrimaryLocationCountry")
+            or listing.get("PrimaryLocationCountry")
+            or source.default_country
+        ),
+        location=_clean_text(str(
+            detail.get("PrimaryLocation")
+            or listing.get("PrimaryLocation")
+            or source.default_location
+        )),
+        department=(
+            _clean_text(str(detail.get("Department")))
+            if detail.get("Department")
+            else source.default_department or None
+        ),
+        appointment_type=detail.get("JobSchedule") if isinstance(detail.get("JobSchedule"), str) else None,
+        institution_kind=source.default_institution_kind,
+        url=f"{public_base}/job/{job_id}" if job_id else public_base,
+        source=source.id,
+        external_id=job_id or None,
+        posted_at=_iso_date(
+            detail.get("ExternalPostedStartDate")
+            if isinstance(detail.get("ExternalPostedStartDate"), str)
+            else listing.get("PostedDate") if isinstance(listing.get("PostedDate"), str) else None
+        ),
+        deadline=_iso_date(
+            detail.get("ExternalPostedEndDate")
+            if isinstance(detail.get("ExternalPostedEndDate"), str)
+            else listing.get("PostingEndDate") if isinstance(listing.get("PostingEndDate"), str) else None
+        ),
+        description=_strip_html(description) if isinstance(description, str) and description.strip() else None,
+        source_fetched_at=date.today(),
+    )
+
+
+def _oracle_source_allows(source: SourceConfig, job: JobPosting) -> bool:
+    summary_values = (
+        job.title,
+        job.institution,
+        job.location,
+        job.department,
+        job.url,
+    )
+    if not source.include_patterns:
+        return _source_allows(source, *summary_values, job.description)
+    if _source_allows(source, *summary_values):
+        return True
+    if not _WORKDAY_DETAIL_MATCH_TITLE_RE.search(job.title):
+        return False
+    return _source_allows(source, *summary_values, job.description)
+
+
+def poll_oracle_cloud(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
+    api_base, site_number = _oracle_site_metadata(source, timeout=timeout)
+    public_base = _oracle_public_base(source)
+    offset = 0
+    page_size = 25
+    total: Optional[int] = None
+    while total is None or offset < total:
+        url = _oracle_resource_url(api_base, "recruitingCEJobRequisitions", {
+            "finder": f"findReqs;siteNumber={site_number},limit={page_size},offset={offset}",
+            "onlyData": "true",
+            "expand": "requisitionList",
+        })
+        data = _fetch_json(url, timeout=timeout)
+        items = data.get("items")
+        if not isinstance(items, list) or not items or not isinstance(items[0], dict):
+            return
+        page = items[0]
+        total_raw = page.get("TotalJobsCount")
+        total = total_raw if isinstance(total_raw, int) else offset + page_size
+        listings = page.get("requisitionList")
+        if not isinstance(listings, list) or not listings:
+            return
+        for listing in listings:
+            if not isinstance(listing, dict):
+                continue
+            job_id = str(listing.get("Id") or "").strip()
+            detail = _oracle_detail(api_base, site_number, job_id, timeout=timeout) if job_id else {}
+            job = _oracle_job_from_detail(source, listing, detail, public_base)
+            if _oracle_source_allows(source, job):
+                yield enrich_job(job)
+        offset += len(listings)
+
+
 def _fetch_json(
     url: str,
     *,
@@ -1376,6 +1518,9 @@ def poll_source(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobP
         return
     if source.type == "workday" and source.parser == "workday":
         yield from poll_workday(source, timeout=timeout)
+        return
+    if source.type == "oracle_cloud" and source.parser == "oracle_cloud":
+        yield from poll_oracle_cloud(source, timeout=timeout)
         return
     if source.type == "sitemap" and source.parser == "jobposting_jsonld":
         yield from poll_jobposting_sitemap(source, timeout=timeout)

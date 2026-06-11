@@ -863,6 +863,136 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: baylor-university-oracle
+    type: oracle_cloud
+    parser: oracle_cloud
+    url: https://ejof.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/BaylorCareers/jobs
+    name: Baylor University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Baylor University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-california-san-francisco-oracle
+    type: oracle_cloud
+    parser: oracle_cloud
+    url: https://iazuqy.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs
+    name: University of California-San Francisco jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of California-San Francisco
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-maine-oracle
+    type: oracle_cloud
+    parser: oracle_cloud
+    url: https://fa-ewca-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs
+    name: University of Maine jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Maine
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-memphis-oracle
+    type: oracle_cloud
+    parser: oracle_cloud
+    url: https://ibqajb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs
+    name: University of Memphis jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Memphis
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: rice-university-oracle
+    type: oracle_cloud
+    parser: oracle_cloud
+    url: https://emdz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/jobs
+    name: Rice University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Rice University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-wyoming-oracle
+    type: oracle_cloud
+    parser: oracle_cloud
+    url: https://eeik.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs
+    name: University of Wyoming jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Wyoming
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: vanderbilt-university-oracle
+    type: oracle_cloud
+    parser: oracle_cloud
+    url: https://ecsr.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs
+    name: Vanderbilt University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Vanderbilt University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: allegheny-college-oracle
+    type: oracle_cloud
+    parser: oracle_cloud
+    url: https://alleghenycollege-ibwwjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs
+    name: Allegheny College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Allegheny College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: moravian-university-oracle
+    type: oracle_cloud
+    parser: oracle_cloud
+    url: https://ibtsjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/jobs
+    name: Moravian University jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Moravian University
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: ursinus-college-oracle
+    type: oracle_cloud
+    parser: oracle_cloud
+    url: https://iaotqy.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/jobs
+    name: Ursinus College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Ursinus College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: jamstec-json
     type: json
     parser: jamstec_jobs

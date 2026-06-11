@@ -663,6 +663,120 @@ def test_poll_source_dispatches_myworkdaysite_recruiting_url(monkeypatch):
     )
 
 
+def test_poll_source_dispatches_oracle_cloud_and_fetches_detail(monkeypatch):
+    source = SourceConfig(
+        id="baylor-oracle",
+        type="oracle_cloud",
+        parser="oracle_cloud",
+        url="https://ejof.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/BaylorCareers/jobs",
+        default_country="US",
+        default_institution_kind="r1",
+        default_institution="Baylor University",
+        default_location="Waco, TX",
+        include_patterns=["climate"],
+        exclude_patterns=["parking"],
+    )
+    html = """
+<html>
+  <head>
+    <base href="/hcmUI/CandidateExperience/en/sites/BaylorCareers"
+      data-apibaseurl="https://ejof.fa.us2.oraclecloud.com:443"
+      data-sitenumber="CX">
+  </head>
+</html>
+"""
+    seen_json = []
+
+    def fetch_text(url, timeout=30.0):
+        assert url == source.url
+        return html
+
+    def fetch_json(url, timeout=30.0, payload=None):
+        seen_json.append(url)
+        if url.startswith(
+            "https://ejof.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/"
+            "recruitingCEJobRequisitions?"
+        ):
+            return {
+                "items": [{
+                    "TotalJobsCount": 2,
+                    "requisitionList": [
+                        {
+                            "Id": "20566",
+                            "Title": "Assistant Professor of Climate Dynamics",
+                            "PrimaryLocation": "Waco, TX, United States",
+                            "PrimaryLocationCountry": "US",
+                            "ShortDescriptionStr": "Teach climate dynamics.",
+                            "PostedDate": "2026-06-09",
+                            "PostingEndDate": "2026-08-01",
+                        },
+                        {
+                            "Id": "20567",
+                            "Title": "Parking Coordinator",
+                            "PrimaryLocation": "Waco, TX, United States",
+                            "PrimaryLocationCountry": "US",
+                            "ShortDescriptionStr": "Coordinate parking.",
+                        },
+                    ],
+                }],
+                "count": 1,
+            }
+        if url.startswith(
+            "https://ejof.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/"
+            "recruitingCEJobRequisitionDetails?"
+        ) and "Id%3D20566" in url:
+            return {
+                "items": [{
+                    "Id": "20566",
+                    "Title": "Assistant Professor of Climate Dynamics",
+                    "PrimaryLocation": "Waco, TX, United States",
+                    "PrimaryLocationCountry": "US",
+                    "JobSchedule": "Full time",
+                    "Department": "Earth Sciences",
+                    "ExternalPostedStartDate": "2026-06-09T14:35:18+00:00",
+                    "ExternalPostedEndDate": "2026-08-01T00:00:00+00:00",
+                    "ExternalDescriptionStr": "<p>Research and teaching in climate dynamics.</p>",
+                }],
+            }
+        if url.startswith(
+            "https://ejof.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/"
+            "recruitingCEJobRequisitionDetails?"
+        ) and "Id%3D20567" in url:
+            return {
+                "items": [{
+                    "Id": "20567",
+                    "Title": "Parking Coordinator",
+                    "PrimaryLocation": "Waco, TX, United States",
+                    "PrimaryLocationCountry": "US",
+                    "ExternalDescriptionStr": "<p>Coordinate campus climate surveys.</p>",
+                }],
+            }
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr("prospect.sources._fetch_text", fetch_text)
+    monkeypatch.setattr("prospect.sources._fetch_json", fetch_json)
+
+    [job] = list(poll_source(source))
+
+    assert "finder=findReqs" in seen_json[0]
+    assert "siteNumber%3DCX" in seen_json[0]
+    assert "expand=requisitionList" in seen_json[0]
+    assert job.title == "Assistant Professor of Climate Dynamics"
+    assert job.institution == "Baylor University"
+    assert job.department == "Earth Sciences"
+    assert job.appointment_type == "Full time"
+    assert job.country == "US"
+    assert job.location == "Waco, TX, United States"
+    assert job.url == (
+        "https://ejof.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/"
+        "BaylorCareers/job/20566"
+    )
+    assert job.external_id == "20566"
+    assert job.posted_at.isoformat() == "2026-06-09"
+    assert job.deadline.isoformat() == "2026-08-01"
+    assert job.description == "Research and teaching in climate dynamics."
+
+
 def test_workday_filters_after_detail_fetch(monkeypatch):
     source = SourceConfig(
         id="usnh-workday",

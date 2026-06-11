@@ -641,6 +641,58 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: university-of-pennsylvania-workday
+    type: workday
+    parser: workday
+    url: https://wd1.myworkdaysite.com/recruiting/upenn/careers-at-penn
+    name: University of Pennsylvania jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Pennsylvania
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-rochester-workday
+    type: workday
+    parser: workday
+    url: https://rochester.wd5.myworkdayjobs.com/UR_Staff
+    name: University of Rochester jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Rochester
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: university-of-washington-seattle-campus-workday
+    type: workday
+    parser: workday
+    url: https://wd5.myworkdaysite.com/recruiting/uw/UWHires
+    name: University of Washington-Seattle Campus jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: University of Washington-Seattle Campus
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: wellesley-college-workday
+    type: workday
+    parser: workday
+    url: https://wd1.myworkdaysite.com/recruiting/wellesley/wellesley-staff
+    name: Wellesley College jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Wellesley College
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: jamstec-json
     type: json
     parser: jamstec_jobs

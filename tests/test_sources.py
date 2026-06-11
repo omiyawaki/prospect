@@ -548,6 +548,55 @@ def test_poll_source_dispatches_workday_and_fetches_detail(monkeypatch):
     assert job.description == "Research and teaching in climate dynamics."
 
 
+def test_poll_source_dispatches_myworkdaysite_recruiting_url(monkeypatch):
+    source = SourceConfig(
+        id="upenn-workday",
+        type="workday",
+        parser="workday",
+        url="https://wd1.myworkdaysite.com/en-US/recruiting/upenn/careers-at-penn",
+        name="University of Pennsylvania",
+        default_institution="University of Pennsylvania",
+        default_institution_kind="r1",
+    )
+    seen = []
+
+    def fetch_json(url, timeout=30.0, payload=None):
+        seen.append((url, payload))
+        if url == "https://wd1.myworkdaysite.com/wday/cxs/upenn/careers-at-penn/jobs":
+            return {
+                "total": 1,
+                "jobPostings": [{
+                    "title": "Research Specialist",
+                    "externalPath": "/job/Philadelphia/Research-Specialist_JR001",
+                    "locationsText": "Philadelphia, PA",
+                }],
+            }
+        if url == (
+            "https://wd1.myworkdaysite.com/wday/cxs/upenn/careers-at-penn/"
+            "job/Philadelphia/Research-Specialist_JR001"
+        ):
+            return {
+                "jobPostingInfo": {
+                    "title": "Research Specialist",
+                    "jobDescription": "<p>Support climate research.</p>",
+                    "location": "Philadelphia, PA",
+                    "jobReqId": "JR001",
+                },
+            }
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr("prospect.sources._fetch_json", fetch_json)
+
+    [job] = list(poll_source(source))
+
+    assert seen[0][0] == "https://wd1.myworkdaysite.com/wday/cxs/upenn/careers-at-penn/jobs"
+    assert job.title == "Research Specialist"
+    assert job.url == (
+        "https://wd1.myworkdaysite.com/en-US/recruiting/upenn/careers-at-penn/"
+        "job/Philadelphia/Research-Specialist_JR001"
+    )
+
+
 def test_workday_filters_after_detail_fetch(monkeypatch):
     source = SourceConfig(
         id="usnh-workday",

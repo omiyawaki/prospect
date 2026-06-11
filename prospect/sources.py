@@ -1127,10 +1127,14 @@ def _workday_parts(source_url: str) -> tuple[str, str, str, str]:
     parsed = urllib.parse.urlparse(source_url)
     if not parsed.scheme or not parsed.netloc:
         raise ValueError(f"invalid Workday URL: {source_url!r}")
-    tenant = parsed.netloc.split(".", 1)[0]
     segments = [segment for segment in parsed.path.split("/") if segment]
     if segments and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", segments[0]):
         segments = segments[1:]
+    if parsed.netloc.endswith(".myworkdaysite.com"):
+        if len(segments) >= 3 and segments[0] == "recruiting":
+            return parsed.scheme, parsed.netloc, segments[1], segments[2]
+        raise ValueError(f"Workday recruiting URL must include tenant and site path: {source_url!r}")
+    tenant = parsed.netloc.split(".", 1)[0]
     if not segments:
         raise ValueError(f"Workday URL must include a career site path: {source_url!r}")
     site = segments[0]
@@ -1140,7 +1144,14 @@ def _workday_parts(source_url: str) -> tuple[str, str, str, str]:
 def _workday_public_base(source_url: str) -> str:
     parsed = urllib.parse.urlparse(source_url)
     segments = [segment for segment in parsed.path.split("/") if segment]
-    if segments and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", segments[0]):
+    locale_offset = 1 if segments and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", segments[0]) else 0
+    if (
+        parsed.netloc.endswith(".myworkdaysite.com")
+        and len(segments) >= locale_offset + 3
+        and segments[locale_offset] == "recruiting"
+    ):
+        base_segments = segments[:locale_offset + 3]
+    elif locale_offset:
         base_segments = segments[:2]
     else:
         base_segments = segments[:1]

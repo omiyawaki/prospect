@@ -606,6 +606,47 @@ def test_parse_pageup_listing_uses_source_defaults_and_filters():
     assert job.description == "Research and teaching in climate dynamics."
 
 
+def test_parse_pageup_listing_supports_list_template():
+    source = SourceConfig(
+        id="kansas-state-pageup",
+        type="html",
+        parser="pageup_listing",
+        url="https://careers.pageuppeople.com/742/fb/en-us/listing/",
+        default_country="US",
+        default_institution_kind="r1",
+        default_institution="Kansas State University",
+        default_location="Manhattan, KS",
+        include_patterns=["climate"],
+        exclude_patterns=["custodial"],
+    )
+    html = """
+<ul id="search-results-content">
+  <li>
+    <a class="job-link" href="/742/fb/en-us/job/520057/custodial-specialist-senior">
+      Custodial Specialist Senior
+    </a>
+    <p>Maintain the campus climate for students and staff.</p>
+  </li>
+  <li>
+    <a class="job-link" href="/742/fb/en-us/job/513904/fellow-post-doc">
+      Fellow (Post Doc)
+    </a>
+    <p>The Department of Entomology seeks a Fellow Post Doc for climate-related crop research.</p>
+  </li>
+</ul>
+"""
+
+    [job] = list(parse_pageup_listing_jobs(html, source))
+
+    assert job.title == "Fellow (Post Doc)"
+    assert job.institution == "Kansas State University"
+    assert job.location == "Manhattan, KS"
+    assert job.url == "https://careers.pageuppeople.com/742/fb/en-us/job/513904/fellow-post-doc"
+    assert job.description == (
+        "The Department of Entomology seeks a Fellow Post Doc for climate-related crop research."
+    )
+
+
 def test_poll_source_dispatches_pageup_listing_and_paginates(monkeypatch):
     source = SourceConfig(
         id="udel-pageup",

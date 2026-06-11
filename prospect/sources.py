@@ -618,6 +618,7 @@ class _PageUpListingParser(HTMLParser):
         self.rows: list[dict[str, str]] = []
         self.next_url = ""
         self._in_results = False
+        self._results_tag = ""
         self._row: Optional[dict[str, str]] = None
         self._last_row: Optional[dict[str, str]] = None
         self._in_link = False
@@ -632,13 +633,17 @@ class _PageUpListingParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
         attrs_dict = {key: value or "" for key, value in attrs}
         classes = set(attrs_dict.get("class", "").split())
-        if tag == "tbody" and attrs_dict.get("id") == "search-results-content":
+        if tag in {"tbody", "ul"} and attrs_dict.get("id") == "search-results-content":
             self._in_results = True
+            self._results_tag = tag
             return
         if tag == "a" and "more-link" in classes and attrs_dict.get("href"):
             self.next_url = urllib.parse.urljoin(self.base_url, attrs_dict["href"])
             return
         if not self._in_results:
+            return
+        if self._results_tag == "ul" and tag == "li":
+            self._row = {}
             return
         if tag == "tr" and "summary" in classes:
             self._in_summary = True
@@ -658,6 +663,9 @@ class _PageUpListingParser(HTMLParser):
         if tag == "td" and "closing-date" in classes:
             self._in_closing = True
             self._closing_parts = []
+        if self._results_tag == "ul" and tag == "p":
+            self._in_summary = True
+            self._summary_parts = []
 
     def handle_data(self, data: str) -> None:
         if self._in_link:
@@ -670,8 +678,9 @@ class _PageUpListingParser(HTMLParser):
             self._summary_parts.append(data)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag == "tbody" and self._in_results:
+        if tag == self._results_tag and self._in_results:
             self._in_results = False
+            self._results_tag = ""
             return
         if tag == "a" and self._in_link and self._row is not None:
             self._row["title"] = _clean_text(" ".join(self._link_parts))
@@ -693,6 +702,27 @@ class _PageUpListingParser(HTMLParser):
             if summary and self._last_row is not None:
                 self._last_row["summary"] = summary
             self._in_summary = False
+            self._summary_parts = []
+            return
+        if tag == "p" and self._results_tag == "ul" and self._in_summary and self._row is not None:
+            summary = _clean_text(" ".join(self._summary_parts))
+            if summary:
+                self._row["summary"] = summary
+            self._in_summary = False
+            self._summary_parts = []
+            return
+        if tag == "li" and self._results_tag == "ul" and self._row is not None:
+            if self._row.get("title") and self._row.get("url"):
+                self.rows.append(self._row)
+                self._last_row = self._row
+            self._row = None
+            self._in_link = False
+            self._in_location = False
+            self._in_closing = False
+            self._in_summary = False
+            self._link_parts = []
+            self._location_parts = []
+            self._closing_parts = []
             self._summary_parts = []
             return
         if tag == "tr" and self._row is not None:

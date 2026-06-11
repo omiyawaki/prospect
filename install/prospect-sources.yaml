@@ -1707,6 +1707,90 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: kansas-state-university-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/742/fb/en-us/listing/
+    name: Kansas State University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Kansas State University
+    default_location: Manhattan, KS
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: michigan-state-university-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/782/cw/en-us/listing/
+    name: Michigan State University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Michigan State University
+    default_location: East Lansing, MI
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: lehigh-university-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/865/cw/en-us/listing/
+    name: Lehigh University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Lehigh University
+    default_location: Bethlehem, PA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: rensselaer-polytechnic-institute-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/1011/cw/en-us/listing/
+    name: Rensselaer Polytechnic Institute jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Rensselaer Polytechnic Institute
+    default_location: Troy, NY
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: oklahoma-state-university-main-campus-pageup
+    type: html
+    parser: pageup_listing
+    url: https://careers.pageuppeople.com/1216/cw/en-us/listing/
+    name: Oklahoma State University jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Oklahoma State University-Main Campus
+    default_location: Stillwater, OK
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
+  - id: furman-university-workday
+    type: workday
+    parser: workday
+    url: https://wd115.myworkdaysite.com/recruiting/furman/Furman_Careers
+    name: Furman University jobs
+    default_country: US
+    default_institution_kind: slac
+    default_institution: Furman University
+    default_location: Greenville, SC
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
+
   - id: aoyama-gakuin-university-official-links
     type: html
     parser: official_links

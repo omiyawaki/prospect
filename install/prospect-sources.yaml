@@ -1735,6 +1735,20 @@ sources:
     exclude_patterns:
       - 名誉教授|/2025/|/2024/|専任職員|職員|専任教諭|中学校|高等学校|採用情報$|お問い合わせ|教職員専用|フォーム|履歴書
 
+  - id: chiba-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.chiba-u.ac.jp/about/recruit/teacher.html
+    name: Chiba University faculty recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Chiba University
+    default_location: Chiba, Japan
+    include_patterns:
+      - koubo|jrecin|求人票
+    exclude_patterns:
+      - ura|tokunin|rimosen|mirai|imo|wkyoten|ceres|記載上の注意|DOI|履歴書|様式|閉じる|終了した採用情報
+
   - id: gakushuin-university-official-links
     type: html
     parser: official_links
@@ -1763,6 +1777,20 @@ sources:
     exclude_patterns:
       - 附属|中学校|高等学校|職員|事務|採用情報$|研究所|センター|履歴書|フォーマット
 
+  - id: hitotsubashi-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.hit-u.ac.jp/jinji-saiyo/
+    name: Hitotsubashi University faculty recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Hitotsubashi University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - kyouin|Faculty|Job Opening|講師|准教授|教授|常勤教員募集
+    exclude_patterns:
+      - 履歴書|契約教員|非常勤講師|事務|職員|募集はしていません|採用案内$|keiyaku|jimu|harasument|jimushokuin|jimuhosain
+
   - id: international-christian-university-official-links
     type: html
     parser: official_links
@@ -1776,6 +1804,20 @@ sources:
       - Openings for Teaching Positions|Professor|Associate Professor|Assistant Professor|^Open\b
     exclude_patterns:
       - Staff|Faculty Development|FAQ|Close|Closed|Open Campus|Certification Programs|Course Ware|Admissions
+
+  - id: juntendo-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.juntendo.ac.jp/recruit/teacher/
+    name: Juntendo University teacher recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Juntendo University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - 教員|教授|准教授|助教|講師|募集|公募|英語教育講師
+    exclude_patterns:
+      - 募集はありません|職員採用|看護師|事務|技術|このサイト|プライバシー|ページTOP
 
   - id: institute-of-science-tokyo-official-links
     type: html

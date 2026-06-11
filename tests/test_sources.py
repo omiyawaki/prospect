@@ -1247,6 +1247,141 @@ def test_poll_source_dispatches_princeton_acadhire(monkeypatch):
     assert job.description == "Work on climate and earth system science."
 
 
+def test_poll_source_dispatches_icims_jobs_and_paginates(monkeypatch):
+    source = SourceConfig(
+        id="emory-icims",
+        type="html",
+        parser="icims_jobs",
+        url="https://faculty-emory.icims.com/jobs/search?in_iframe=1",
+        default_country="US",
+        default_institution_kind="r1",
+        default_institution="Emory University",
+        default_location="Atlanta, GA",
+        include_patterns=["climate"],
+        exclude_patterns=["administrator"],
+    )
+    page1 = """
+<link rel="next" href="https://faculty-emory.icims.com/jobs/search?pr=1&amp;in_iframe=1" />
+<li class="iCIMS_JobCardItem">
+  <a href="https://faculty-emory.icims.com/jobs/167536/assistant-clinical-professor/job?in_iframe=1">
+    <h3>Assistant Clinical Professor</h3>
+  </a>
+  <div class="description">Teach clinical medicine.</div>
+  <dt class="iCIMS_JobHeaderField">Job Number</dt><dd class="iCIMS_JobHeaderData"><span>167536</span></dd>
+  <dt class="iCIMS_JobHeaderField">Department</dt><dd class="iCIMS_JobHeaderData"><span>SOM: Medicine</span></dd>
+  <dt class="iCIMS_JobHeaderField">Campus Location (For Posting) : Location</dt><dd class="iCIMS_JobHeaderData"><span>US-GA-Atlanta</span></dd>
+</li>
+"""
+    page2 = """
+<li class="iCIMS_JobCardItem">
+  <a href="https://faculty-emory.icims.com/jobs/167777/research-scientist/job?in_iframe=1">
+    <h3>Research Scientist</h3>
+  </a>
+  <div class="description">Analyze climate and health impacts.</div>
+  <dt class="iCIMS_JobHeaderField">Job Number</dt><dd class="iCIMS_JobHeaderData"><span>167777</span></dd>
+  <dt class="iCIMS_JobHeaderField">Department</dt><dd class="iCIMS_JobHeaderData"><span>Environmental Health</span></dd>
+  <dt class="iCIMS_JobHeaderField">Campus Location (For Posting) : Location</dt><dd class="iCIMS_JobHeaderData"><span>US-GA-Atlanta</span></dd>
+</li>
+"""
+    seen = []
+
+    def fetch_text(url, timeout=30.0):
+        seen.append(url)
+        if url == source.url:
+            return page1
+        if url == "https://faculty-emory.icims.com/jobs/search?pr=1&in_iframe=1":
+            return page2
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr("prospect.sources._fetch_text", fetch_text)
+
+    [job] = list(poll_source(source))
+
+    assert seen == [
+        "https://faculty-emory.icims.com/jobs/search?in_iframe=1",
+        "https://faculty-emory.icims.com/jobs/search?pr=1&in_iframe=1",
+    ]
+    assert job.title == "Research Scientist"
+    assert job.department == "Environmental Health"
+    assert job.location == "US-GA-Atlanta"
+    assert job.external_id == "167777"
+    assert job.url == "https://faculty-emory.icims.com/jobs/167777/research-scientist/job?in_iframe=1"
+    assert job.description == "Analyze climate and health impacts."
+
+
+def test_poll_source_dispatches_jhu_faculty_api(monkeypatch):
+    source = SourceConfig(
+        id="johns-hopkins-faculty-api",
+        type="json",
+        parser="jhu_faculty_api",
+        url="https://facultyjobs.jhu.edu/api/positions",
+        default_country="US",
+        default_institution_kind="r1",
+        default_institution="Johns Hopkins University",
+        default_location="Baltimore, MD",
+        include_patterns=["climate"],
+        exclude_patterns=["administrator"],
+    )
+    seen = []
+
+    def fetch_json(url, timeout=30.0, payload=None):
+        seen.append(url)
+        if url == "https://facultyjobs.jhu.edu/api/positions?page=1&pageSize=50":
+            return {
+                "result": {
+                    "page": 1,
+                    "totalPages": 2,
+                    "positions": [{
+                        "name": "Department Administrator",
+                        "postingId": "A-1-26",
+                        "school": "Whiting School of Engineering",
+                        "department": "Earth and Planetary Sciences",
+                        "location": {"city": "Baltimore", "state": "MD", "country": "USA"},
+                        "description": "<p>Coordinate climate seminars.</p>",
+                        "openDate": "2026-04-25T00:00:00",
+                        "closeDate": "2099-08-01T00:00:00",
+                    }],
+                }
+            }
+        if url == "https://facultyjobs.jhu.edu/api/positions?page=2&pageSize=50":
+            return {
+                "result": {
+                    "page": 2,
+                    "totalPages": 2,
+                    "positions": [{
+                        "name": "Postdoctoral Fellow",
+                        "postingId": "A-2-26",
+                        "school": "Whiting School of Engineering",
+                        "department": "Earth and Planetary Sciences",
+                        "location": {"city": "Baltimore", "state": "MD", "country": "USA"},
+                        "description": "<p>Study climate dynamics.</p>",
+                        "qualifications": "<p>Ph.D. in atmospheric science.</p>",
+                        "positionTypeName": "Postdoctoral Fellowship",
+                        "openDate": "2026-04-26T00:00:00",
+                    }],
+                }
+            }
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr("prospect.sources._fetch_json", fetch_json)
+
+    [job] = list(poll_source(source))
+
+    assert seen == [
+        "https://facultyjobs.jhu.edu/api/positions?page=1&pageSize=50",
+        "https://facultyjobs.jhu.edu/api/positions?page=2&pageSize=50",
+    ]
+    assert job.title == "Postdoctoral Fellow"
+    assert job.institution == "Johns Hopkins University"
+    assert job.department == "Earth and Planetary Sciences"
+    assert job.location == "Baltimore, MD"
+    assert job.appointment_type == "Postdoctoral Fellowship"
+    assert job.url == "https://facultyjobs.jhu.edu/Positions/Details?postingId=A-2-26"
+    assert job.external_id == "A-2-26"
+    assert job.posted_at.isoformat() == "2026-04-26"
+    assert job.description == "Study climate dynamics. Ph.D. in atmospheric science."
+
+
 def test_poll_source_dispatches_jamstec_json(monkeypatch):
     source = SourceConfig(
         id="jamstec-json",

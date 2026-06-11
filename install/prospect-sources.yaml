@@ -1931,6 +1931,62 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: boston-university-faculty-silkroad
+    type: html
+    parser: official_links
+    url: https://jobs.silkroad.com/BU/Faculty
+    name: Boston University faculty jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Boston University
+    default_location: Boston, MA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|^Home$|My Account|Profile|Sustainability$|/sustainability/?$
+
+  - id: duke-university-academicjobsonline
+    type: html
+    parser: academicjobsonline
+    url: https://academicjobsonline.org/ajo?action=joblist&args=0-0-0-0-D&id=Duke+University&send=Go
+    name: Duke University AcademicJobsOnline
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Duke University
+    default_location: Durham, NC
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - Duke Kunshan|Kunshan
+
+  - id: emory-university-icims
+    type: html
+    parser: icims_jobs
+    url: https://faculty-emory.icims.com/jobs/search?in_iframe=1
+    name: Emory University faculty jobs
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Emory University
+    default_location: Atlanta, GA
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|administrator
+
+  - id: johns-hopkins-university-faculty-api
+    type: json
+    parser: jhu_faculty_api
+    url: https://facultyjobs.jhu.edu/api/positions
+    name: Johns Hopkins University faculty careers
+    default_country: US
+    default_institution_kind: r1
+    default_institution: Johns Hopkins University
+    default_location: Baltimore, MD
+    include_patterns:
+      - climate|atmospher|earth|ocean|geoscience|geology|hydrology|environmental science|environmental studies|meteorology|planetary|sustainability
+    exclude_patterns:
+      - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist|administrator
+
   - id: aoyama-gakuin-university-official-links
     type: html
     parser: official_links

@@ -965,6 +965,93 @@ class _PrincetonAcadHireParser(HTMLParser):
             self._div_parts = []
 
 
+class _ICIMSJobsParser(HTMLParser):
+    def __init__(self, base_url: str):
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.rows: list[dict[str, str]] = []
+        self.next_url = ""
+        self._row: Optional[dict[str, str]] = None
+        self._field = ""
+        self._field_parts: list[str] = []
+        self._pending_label = ""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
+        attrs_dict = {key: value or "" for key, value in attrs}
+        classes = set(attrs_dict.get("class", "").split())
+        if tag == "link" and attrs_dict.get("rel") == "next" and attrs_dict.get("href"):
+            self.next_url = urllib.parse.urljoin(self.base_url, attrs_dict["href"])
+            return
+        if tag == "li" and "iCIMS_JobCardItem" in classes:
+            self._row = {}
+            return
+        if self._row is None:
+            return
+        if tag == "a" and attrs_dict.get("href") and not self._row.get("url"):
+            self._row["url"] = urllib.parse.urljoin(self.base_url, attrs_dict["href"])
+            return
+        if tag == "h3":
+            self._field = "title"
+            self._field_parts = []
+            return
+        if tag == "div" and "description" in classes:
+            self._field = "description"
+            self._field_parts = []
+            return
+        if tag == "dt" and "iCIMS_JobHeaderField" in classes:
+            self._field = "field_label"
+            self._field_parts = []
+            return
+        if tag == "dd" and "iCIMS_JobHeaderData" in classes:
+            self._field = "field_value"
+            self._field_parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self._field:
+            self._field_parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if self._row is None:
+            return
+        if tag == "h3" and self._field == "title":
+            self._row["title"] = _clean_text(" ".join(self._field_parts))
+            self._field = ""
+            self._field_parts = []
+            return
+        if tag == "div" and self._field == "description":
+            self._row["description"] = _clean_text(" ".join(self._field_parts))
+            self._field = ""
+            self._field_parts = []
+            return
+        if tag == "dt" and self._field == "field_label":
+            self._pending_label = _clean_text(" ".join(self._field_parts))
+            self._field = ""
+            self._field_parts = []
+            return
+        if tag == "dd" and self._field == "field_value":
+            value = _clean_text(" ".join(self._field_parts))
+            label = self._pending_label.casefold()
+            if label == "job number":
+                self._row["external_id"] = value
+            elif label == "department":
+                self._row["department"] = value
+            elif "location" in label:
+                self._row["location"] = value
+            elif label == "job type":
+                self._row["appointment_type"] = value
+            self._pending_label = ""
+            self._field = ""
+            self._field_parts = []
+            return
+        if tag == "li":
+            if self._row.get("title") and self._row.get("url"):
+                self.rows.append(self._row)
+            self._row = None
+            self._field = ""
+            self._field_parts = []
+            self._pending_label = ""
+
+
 def _first(values: object) -> str:
     if isinstance(values, list) and values:
         return values[0]
@@ -1359,6 +1446,153 @@ def parse_princeton_acadhire_jobs(html: str, source: SourceConfig) -> Iterator[J
 def poll_princeton_acadhire(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
     html = _fetch_text(source.url, timeout=timeout)
     yield from parse_princeton_acadhire_jobs(html, source)
+
+
+def _icims_external_id(row: dict[str, str]) -> str:
+    if row.get("external_id"):
+        return row["external_id"]
+    url = row.get("url", "")
+    match = re.search(r"/jobs/(\d+)/", url)
+    return match.group(1) if match else _pageup_external_id(url)
+
+
+def _icims_job_from_row(row: dict[str, str], source: SourceConfig) -> JobPosting:
+    return enrich_job(JobPosting(
+        job_id="Candidate",
+        title=row["title"],
+        institution=source.default_institution or source.name or source.id,
+        country=source.default_country,
+        location=row.get("location") or source.default_location,
+        department=row.get("department") or source.default_department or None,
+        appointment_type=row.get("appointment_type") or None,
+        institution_kind=source.default_institution_kind,
+        url=row.get("url") or source.url,
+        source=source.id,
+        external_id=_icims_external_id(row),
+        description=row.get("description") or None,
+        source_fetched_at=date.today(),
+    ))
+
+
+def parse_icims_jobs(html: str, source: SourceConfig) -> tuple[list[JobPosting], str]:
+    parser = _ICIMSJobsParser(source.url)
+    parser.feed(html)
+    jobs = []
+    for row in parser.rows:
+        job = _icims_job_from_row(row, source)
+        if _source_allows(source, job.title, job.description, job.location, job.department, job.url):
+            jobs.append(job)
+    return jobs, parser.next_url
+
+
+def poll_icims_jobs(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
+    url = source.url
+    seen: set[str] = set()
+    for _ in range(50):
+        if not url or url in seen:
+            return
+        seen.add(url)
+        page_source = SourceConfig(**{**source.__dict__, "url": url})
+        html = _fetch_text(url, timeout=timeout)
+        jobs, next_url = parse_icims_jobs(html, page_source)
+        yield from jobs
+        url = next_url
+
+
+def _jhu_faculty_api_url(source: SourceConfig, page: int, page_size: int) -> str:
+    parsed = urllib.parse.urlparse(source.url)
+    query = dict(urllib.parse.parse_qsl(parsed.query, keep_blank_values=True))
+    query["page"] = str(page)
+    query["pageSize"] = str(page_size)
+    if source.search_text and "keywords" not in query:
+        query["keywords"] = source.search_text
+    return urllib.parse.urlunparse(parsed._replace(query=urllib.parse.urlencode(query)))
+
+
+def _jhu_faculty_location(position: dict, source: SourceConfig) -> str:
+    location = position.get("location")
+    if not isinstance(location, dict):
+        return source.default_location
+    city = _clean_text(str(location.get("city") or ""))
+    state = _clean_text(str(location.get("state") or ""))
+    country = _clean_text(str(location.get("country") or ""))
+    if city and state:
+        return f"{city}, {state}"
+    if city:
+        return city
+    if state:
+        return state
+    return country or source.default_location
+
+
+def _jhu_faculty_country(position: dict, source: SourceConfig) -> str:
+    location = position.get("location")
+    if isinstance(location, dict):
+        country = str(location.get("country") or "").strip().casefold()
+        if country in {"usa", "us", "united states", "united states of america"}:
+            return "US"
+        if country:
+            return _clean_text(str(location.get("country") or ""))
+    return source.default_country
+
+
+def _jhu_faculty_description(position: dict) -> str:
+    parts = []
+    for key in ("description", "qualifications"):
+        value = position.get(key)
+        if isinstance(value, str) and value.strip():
+            parts.append(_strip_html(value))
+    return " ".join(part for part in parts if part)
+
+
+def _jhu_faculty_job_from_position(position: dict, source: SourceConfig) -> JobPosting:
+    posting_id = _clean_text(str(position.get("postingId") or position.get("id") or ""))
+    url = source.url
+    if posting_id:
+        url = f"https://facultyjobs.jhu.edu/Positions/Details?postingId={urllib.parse.quote(posting_id)}"
+    return enrich_job(JobPosting(
+        job_id="Candidate",
+        title=_clean_text(str(position.get("name") or "")),
+        institution=source.default_institution or source.name or source.id,
+        country=_jhu_faculty_country(position, source),
+        location=_jhu_faculty_location(position, source),
+        department=_clean_text(str(position.get("department") or position.get("unitName") or "")) or source.default_department or None,
+        appointment_type=_clean_text(str(position.get("positionTypeName") or "")) or None,
+        institution_kind=source.default_institution_kind,
+        url=url,
+        source=source.id,
+        external_id=posting_id or _pageup_external_id(url),
+        posted_at=_iso_date(position.get("openDate") if isinstance(position.get("openDate"), str) else None),
+        deadline=_iso_date(position.get("closeDate") if isinstance(position.get("closeDate"), str) else None),
+        description=_jhu_faculty_description(position) or None,
+        source_fetched_at=date.today(),
+    ))
+
+
+def poll_jhu_faculty_api(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobPosting]:
+    page_size = 50
+    page = 1
+    for _ in range(100):
+        url = _jhu_faculty_api_url(source, page, page_size)
+        data = _fetch_json(url, timeout=timeout)
+        result = data.get("result") if isinstance(data, dict) else None
+        if not isinstance(result, dict):
+            return
+        positions = result.get("positions")
+        if not isinstance(positions, list):
+            return
+        for position in positions:
+            if not isinstance(position, dict):
+                continue
+            job = _jhu_faculty_job_from_position(position, source)
+            if not job.title:
+                continue
+            if _source_allows(source, job.title, job.description, job.location, job.department, job.appointment_type, job.url):
+                yield job
+        total_pages = result.get("totalPages")
+        if not isinstance(total_pages, int) or page >= total_pages:
+            return
+        page += 1
 
 
 def parse_jamstec_jobs(data: dict, source: SourceConfig) -> Iterator[JobPosting]:
@@ -1833,8 +2067,14 @@ def poll_source(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[JobP
     if source.type == "html" and source.parser == "princeton_acadhire":
         yield from poll_princeton_acadhire(source, timeout=timeout)
         return
+    if source.type == "html" and source.parser == "icims_jobs":
+        yield from poll_icims_jobs(source, timeout=timeout)
+        return
     if source.type == "json" and source.parser == "jamstec_jobs":
         yield from poll_jamstec_jobs(source, timeout=timeout)
+        return
+    if source.type == "json" and source.parser == "jhu_faculty_api":
+        yield from poll_jhu_faculty_api(source, timeout=timeout)
         return
     if source.type == "workday" and source.parser == "workday":
         yield from poll_workday(source, timeout=timeout)

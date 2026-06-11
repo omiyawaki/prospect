@@ -51,16 +51,21 @@ def _add(index: dict[str, set[str]], alias: str, category: str) -> None:
         index.setdefault(normalized, set()).add(category)
 
 
-def _add_aliases(index: dict[str, set[str]], name: str, category: str) -> None:
-    _add(index, name, category)
+def institution_name_variants(name: str) -> tuple[str, ...]:
+    variants = [name]
     compact = name.replace(" - ", "-")
     if compact != name:
-        _add(index, compact, category)
+        variants.append(compact)
     if "-" in name and not name.startswith("University of California-"):
         prefix = name.split("-", 1)[0].strip()
         if len(prefix.split()) >= 3:
-            _add(index, prefix, category)
-    for alias in INSTITUTION_ALIASES.get(name, []):
+            variants.append(prefix)
+    variants.extend(INSTITUTION_ALIASES.get(name, []))
+    return tuple(dict.fromkeys(variants))
+
+
+def _add_aliases(index: dict[str, set[str]], name: str, category: str) -> None:
+    for alias in institution_name_variants(name):
         _add(index, alias, category)
 
 
@@ -80,7 +85,7 @@ def _category_index() -> dict[str, set[str]]:
 def _tokyo_kind_index() -> dict[str, str]:
     index: dict[str, str] = {}
     for item in TOKYO_INSTITUTIONS:
-        for alias in [item["name"], *INSTITUTION_ALIASES.get(item["name"], [])]:
+        for alias in institution_name_variants(item["name"]):
             normalized = normalize_name(alias)
             if normalized:
                 index[normalized] = item["kind"]

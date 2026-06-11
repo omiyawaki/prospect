@@ -444,6 +444,10 @@ INSTITUTION_ALIASES = {
     "Washington & Jefferson College": ["Washington and Jefferson College"],
     "Washington & Lee University": ["Washington and Lee University"],
     "The College of Wooster": ["College of Wooster"],
+    "Advanced Industrial Science and Technology": [
+        "National Institute of Advanced Industrial Science and Technology",
+        "AIST",
+    ],
     "Institute of Science Tokyo": ["Science Tokyo", "Tokyo Medical and Dental University"],
     "Tokyo Institute of Technology": ["Tokyo Tech"],
     "University of Tokyo": ["The University of Tokyo", "UTokyo"],

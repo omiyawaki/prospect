@@ -39,14 +39,44 @@ def test_direct_source_is_matched_by_default_institution():
     assert report["summary"]["direct"] == 1
 
 
+def test_direct_source_is_matched_by_catalog_alias():
+    report = coverage_report([
+        SourceConfig(
+            id="aist-official-links",
+            type="html",
+            parser="official_links",
+            url="https://www.aist.go.jp/aist_e/humanres/",
+            default_country="JP",
+            default_location="Tsukuba, Ibaraki, Japan",
+            default_institution_kind="jp-research",
+            default_institution="National Institute of Advanced Industrial Science and Technology",
+        )
+    ])
+
+    aist_short = next(
+        entry for entry in report["entries"]
+        if entry["name"] == "Advanced Industrial Science and Technology"
+        and entry["category"] == "tokyo"
+    )
+    aist_formal = next(
+        entry for entry in report["entries"]
+        if entry["name"] == "National Institute of Advanced Industrial Science and Technology"
+        and entry["category"] == "tokyo"
+    )
+    assert aist_short["status"] == "direct"
+    assert aist_short["direct_sources"] == ["aist-official-links"]
+    assert aist_formal["status"] == "direct"
+    assert aist_formal["direct_sources"] == ["aist-official-links"]
+
+
 def test_install_seed_has_aggregate_coverage_for_all_catalog_entries():
     sources = load_sources(Path("install/prospect-sources.yaml"))
 
     report = coverage_report(sources)
 
     assert report["summary"]["total"] == 347
-    assert report["summary"]["direct"] == 141
-    assert report["summary"]["aggregate_only"] == 206
+    assert report["summary"]["direct"] == 153
+    assert report["summary"]["aggregate_only"] == 194
     assert report["summary"]["missing"] == 0
     assert report["summary"]["by_category"]["r1"] == {
         "total": 187,
@@ -62,7 +92,7 @@ def test_install_seed_has_aggregate_coverage_for_all_catalog_entries():
     }
     assert report["summary"]["by_category"]["tokyo"] == {
         "total": 49,
-        "direct": 19,
-        "aggregate_only": 30,
+        "direct": 31,
+        "aggregate_only": 18,
         "missing": 0,
     }

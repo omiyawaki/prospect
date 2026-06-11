@@ -1707,6 +1707,160 @@ sources:
     exclude_patterns:
       - environmental services|environmental health|hazardous waste|EVS|custodial|housekeeping|facilities|operations|coordinator|assistant director|director of|field specialist
 
+  - id: university-of-tokyo-official-links
+    type: html
+    parser: official_links
+    url: https://www.u-tokyo.ac.jp/focus/en/jobs/
+    name: University of Tokyo jobs
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: University of Tokyo
+    default_location: Tokyo, Japan
+    include_patterns:
+      - Details
+    exclude_patterns:
+      - Standard Resume|Portal|FAQ|Contact|Staff|Administrative|Technical Staff
+
+  - id: waseda-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.waseda.jp/top/en/about/work/organizations/academic-affairs-division/faculty-recruitment
+    name: Waseda University faculty recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Waseda University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - 'Recruiting :'
+    exclude_patterns:
+      - Researcher Database|Tohoku Earthquake|personnel|staff|message|development
+
+  - id: keio-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.keio.ac.jp/en/jobs/
+    name: Keio University jobs
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Keio University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - Open Recruitment|Position Opening|Job Opening|New Job Openings
+    exclude_patterns:
+      - Admissions|Faculty of |Research Promotion|Temporary Staff|Position Closed|Technical Assistant|Staff Recruitment|2023|2024|2025
+
+  - id: tokyo-metropolitan-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.houjin-tmu.ac.jp/en/recruit_teacher_page/tmu/
+    name: Tokyo Metropolitan University faculty positions
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Tokyo Metropolitan University
+    default_location: Tokyo, Japan
+    include_patterns:
+      - Full-time faculty position|Specially appointed professor|Professor|Associate Professor|Assistant Professor|Application Guidelines|Recruitment Guidelines
+    exclude_patterns:
+      - Recruitment of teachers$|results|Faculty Introduction|College of Industrial|Industrial Technology|Internship|student|staff
+
+  - id: university-of-tsukuba-official-links
+    type: html
+    parser: official_links
+    url: https://www.tsukuba.ac.jp/en/about/jobs-information/
+    name: University of Tsukuba job opportunities
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: University of Tsukuba
+    default_location: Tsukuba, Ibaraki, Japan
+    include_patterns:
+      - Professor|Associate Professor|Assistant Professor|Researcher|Faculty Positions
+    exclude_patterns:
+      - Students|Student|Administrative|Technical|Staff|Non-academic
+
+  - id: tokyo-university-of-science-official-links
+    type: html
+    parser: official_links
+    url: https://www.tus.ac.jp/recruitment/teacher-list/
+    name: Tokyo University of Science faculty/researcher recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Tokyo University of Science
+    default_location: Tokyo, Japan
+    include_patterns:
+      - 教授|准教授|講師|助教|研究員|Professor|Associate Professor|Assistant Professor|Lecturer|Researcher|教員公募
+    exclude_patterns:
+      - 企業・研究者|^教員・研究員公募$|職員|事務|Part-time
+
+  - id: tokyo-university-of-agriculture-and-technology-official-links
+    type: html
+    parser: official_links
+    url: https://www.tuat.ac.jp/en/outline/kyousyoku/kyouin/
+    name: TUAT faculty position openings
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Tokyo University of Agriculture and Technology
+    default_location: Tokyo, Japan
+    include_patterns:
+      - One opening for|Professor|Associate Professor|Assistant Professor|Senior Assistant Professor
+    exclude_patterns:
+      - Faculty Position Openings$|Past|Selection Criteria|curriculum_vitae
+
+  - id: tokyo-university-of-marine-science-and-technology-official-links
+    type: html
+    parser: official_links
+    url: https://www.kaiyodai.ac.jp/en/overview/recruit/
+    name: Tokyo University of Marine Science and Technology recruitment
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Tokyo University of Marine Science and Technology
+    default_location: Tokyo, Japan
+    include_patterns:
+      - Professor|Associate Professor|Assistant Professor|Open Call|Job opening|Recruitment of faculty
+    exclude_patterns:
+      - Completed|Done|part-time lecturer|ship staff|Companies / researchers|Faculty / Graduate|researcher information|School of|Graduate School|Advanced Onboard|Past
+
+  - id: university-of-electro-communications-official-links
+    type: html
+    parser: official_links
+    url: https://www.uec.ac.jp/eng/news/job_opening/
+    name: University of Electro-Communications job openings
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: University of Electro-Communications
+    default_location: Tokyo, Japan
+    include_patterns:
+      - Professor|Associate Professor|Assistant Professor|Job Openings|Tenure Track
+    exclude_patterns:
+      - Part-time English|English teaching
+
+  - id: yokohama-national-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.ynu.ac.jp/english/news_center/
+    name: Yokohama National University news center jobs
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Yokohama National University
+    default_location: Yokohama, Kanagawa, Japan
+    include_patterns:
+      - 'Job Information:|Professor|Associate Professor|Assistant Professor|Tenure-track|Faculty Position'
+    exclude_patterns:
+      - Seminar|Event|Student|Admissions
+
+  - id: yokohama-city-university-official-links
+    type: html
+    parser: official_links
+    url: https://www.yokohama-cu.ac.jp/english/Jobs/Full-time/index.html
+    name: Yokohama City University full-time academic positions
+    default_country: JP
+    default_institution_kind: jp-university
+    default_institution: Yokohama City University
+    default_location: Yokohama, Kanagawa, Japan
+    include_patterns:
+      - Professor|Associate Professor|Assistant Professor|Researcher|Full-time academic|Faculty
+    exclude_patterns:
+      - Research Departments & Faculty|Full-time academic positions$|Practical English|Administrative|Staff
+
   - id: jamstec-json
     type: json
     parser: jamstec_jobs

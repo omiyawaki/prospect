@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Iterable
 
 from prospect.institution_data import R1_INSTITUTIONS, SLAC_INSTITUTIONS, TOKYO_INSTITUTIONS
-from prospect.institutions import categories_for_job, normalize_name
+from prospect.institutions import categories_for_job, institution_name_variants, normalize_name
 from prospect.schema import JobPosting
 from prospect.sources import SourceConfig
 
@@ -82,15 +83,37 @@ def _source_direct_categories(source: SourceConfig) -> set[str]:
     return set(categories_for_job(probe))
 
 
+@lru_cache(maxsize=1)
+def _catalog_direct_key_index() -> dict[tuple[str, str], tuple[tuple[str, str], ...]]:
+    index: dict[tuple[str, str], set[tuple[str, str]]] = {}
+    for institution in catalog_institutions():
+        catalog_key = (normalize_name(institution.name), institution.category)
+        for variant in institution_name_variants(institution.name):
+            normalized = normalize_name(variant)
+            if normalized:
+                index.setdefault((normalized, institution.category), set()).add(catalog_key)
+    return {
+        source_key: tuple(sorted(catalog_keys))
+        for source_key, catalog_keys in index.items()
+    }
+
+
 def _direct_source_index(sources: Iterable[SourceConfig]) -> dict[tuple[str, str], list[str]]:
-    index: dict[tuple[str, str], list[str]] = {}
+    index: dict[tuple[str, str], set[str]] = {}
+    catalog_keys = _catalog_direct_key_index()
     for source in sources:
         normalized = normalize_name(source.default_institution)
         if not normalized:
             continue
         for category in _source_direct_categories(source):
-            index.setdefault((normalized, category), []).append(source.id)
-    return index
+            source_key = (normalized, category)
+            direct_keys = catalog_keys.get(source_key, (source_key,))
+            for direct_key in direct_keys:
+                index.setdefault(direct_key, set()).add(source.id)
+    return {
+        direct_key: sorted(source_ids)
+        for direct_key, source_ids in index.items()
+    }
 
 
 def _aggregate_source_index(sources: Iterable[SourceConfig]) -> dict[str, list[str]]:

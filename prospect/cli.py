@@ -587,6 +587,35 @@ def cmd_poll(args: argparse.Namespace) -> int:
     return 0 if imported or args.dry_run or polled else 1
 
 
+def cmd_source_coverage(args: argparse.Namespace) -> int:
+    from prospect.source_coverage import coverage_report
+    from prospect.sources import load_sources
+
+    lib = _library()
+    source_path = Path(args.sources).expanduser() if args.sources else lib.root / "sources.yaml"
+    report = coverage_report(load_sources(source_path))
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+    summary = report["summary"]
+    print(
+        f"total={summary['total']} direct={summary['direct']} "
+        f"aggregate_only={summary['aggregate_only']} missing={summary['missing']}"
+    )
+    for category, counts in summary["by_category"].items():
+        print(
+            f"{category:<5} total={counts['total']:<3} "
+            f"direct={counts['direct']:<3} "
+            f"aggregate_only={counts['aggregate_only']:<3} "
+            f"missing={counts['missing']:<3}"
+        )
+    if args.missing:
+        for entry in report["entries"]:
+            if entry["status"] == "missing":
+                print(f"missing {entry['category']:<5} {entry['name']}")
+    return 0
+
+
 def cmd_tui(args: argparse.Namespace) -> int:
     from prospect.tui.app import ProspectApp
 
@@ -727,6 +756,12 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     poll.add_argument("--topic-model", default=os.environ.get("PROSPECT_TOPIC_MODEL"))
     poll.set_defaults(func=cmd_poll)
+
+    coverage = sub.add_parser("source-coverage", help="audit source coverage for target institution catalogs")
+    coverage.add_argument("--sources")
+    coverage.add_argument("--json", action="store_true")
+    coverage.add_argument("--missing", action="store_true", help="also list institutions with no aggregate/direct coverage")
+    coverage.set_defaults(func=cmd_source_coverage)
 
     tuip = sub.add_parser("tui", help="launch the Textual TUI")
     tuip.set_defaults(func=cmd_tui)

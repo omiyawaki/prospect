@@ -157,6 +157,28 @@ sources:
     assert cli.main(["poll", "--sources", str(sources)]) == 0
 
 
+def test_cli_source_coverage_reports_catalog_counts(tmp_path: Path, capsys):
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(
+        """
+sources:
+  - id: academicjobsonline
+    type: html
+    parser: academicjobsonline
+    url: https://academicjobsonline.org/ajo/jobs
+""",
+        encoding="utf-8",
+    )
+
+    assert cli.main(["source-coverage", "--sources", str(sources)]) == 0
+
+    out = capsys.readouterr().out
+    assert "total=347" in out
+    assert "r1    total=187" in out
+    assert "slac  total=111" in out
+    assert "tokyo total=49" in out
+
+
 def test_cli_poll_imports_supported_html_sources(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
     monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))

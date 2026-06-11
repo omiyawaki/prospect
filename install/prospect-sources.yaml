@@ -30,6 +30,8 @@ sources:
     name: Columbia/Lamont-Doherty staff jobs
     default_country: US
     default_institution_kind: r1
+    default_institution: Columbia University in the City of New York
+    default_department: Lamont-Doherty Earth Observatory
 
   - id: academicjobsonline
     type: html

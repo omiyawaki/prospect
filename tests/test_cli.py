@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 
 from prospect import cli
@@ -40,6 +41,36 @@ def test_cli_duplicate_url_returns_4(tmp_path: Path, monkeypatch, capsys):
     assert cli.main(args) == 0
     capsys.readouterr()
     assert cli.main(args) == 4
+
+
+def test_cli_ls_orders_newest_added_job_first(tmp_path: Path, monkeypatch, capsys):
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
+    lib = cli._library()
+    older = JobPosting(
+        job_id="OlderJob2026Assistant",
+        title="Assistant Professor",
+        institution="Older University",
+        country="US",
+        deadline=date(2026, 12, 1),
+    )
+    newer = JobPosting(
+        job_id="NewerJob2026Assistant",
+        title="Assistant Professor",
+        institution="Newer University",
+        country="US",
+        deadline=date(2026, 8, 1),
+    )
+    lib.save(older, today=date(2026, 5, 1))
+    lib.save(newer, today=date(2026, 5, 3))
+
+    assert cli.main(["ls"]) == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    assert [line.split()[0] for line in lines] == [
+        "NewerJob2026Assistant",
+        "OlderJob2026Assistant",
+    ]
 
 
 def test_duplicate_for_matches_lamont_cross_source_postings(tmp_path: Path, monkeypatch):

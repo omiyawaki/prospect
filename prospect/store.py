@@ -5,7 +5,7 @@ from __future__ import annotations
 import io
 from datetime import date
 from pathlib import Path
-from typing import Iterator, Optional
+from typing import Iterable, Iterator, Optional
 
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap, CommentedSeq
@@ -116,6 +116,23 @@ def loads(text: str) -> JobPosting:
     job = _job_from_dict(dict(data))
     validate(job)
     return job
+
+
+def _date_desc_key(value: Optional[date]) -> int:
+    return -(value.toordinal() if value else date.min.toordinal())
+
+
+def recently_added_first(jobs: Iterable[JobPosting]) -> list[JobPosting]:
+    return sorted(
+        jobs,
+        key=lambda job: (
+            job.added_at is None,
+            _date_desc_key(job.added_at),
+            job.institution.casefold(),
+            job.title.casefold(),
+            job.job_id.casefold(),
+        ),
+    )
 
 
 class Library:

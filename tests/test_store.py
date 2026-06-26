@@ -1,7 +1,7 @@
 from datetime import date
 
 from prospect.schema import JobPosting
-from prospect.store import Library, dumps, loads
+from prospect.store import Library, dumps, loads, recently_added_first
 
 
 def test_load_job(lib: Library):
@@ -53,3 +53,58 @@ def test_round_trip_preserves_llm_screen_fields():
     assert loaded.screen_reason == (
         "Role autonomy is plausible but the appointment track is underspecified."
     )
+
+
+def test_recently_added_first_orders_newest_added_at_first():
+    older = JobPosting(
+        job_id="OlderJob2026Assistant",
+        title="Assistant Professor",
+        institution="Older University",
+        country="US",
+        added_at=date(2026, 5, 1),
+    )
+    newest = JobPosting(
+        job_id="NewestJob2026Assistant",
+        title="Assistant Professor",
+        institution="Newest University",
+        country="US",
+        added_at=date(2026, 5, 3),
+    )
+    undated = JobPosting(
+        job_id="UndatedJob2026Assistant",
+        title="Assistant Professor",
+        institution="Undated University",
+        country="US",
+    )
+
+    ordered = recently_added_first([older, undated, newest])
+
+    assert [job.job_id for job in ordered] == [
+        "NewestJob2026Assistant",
+        "OlderJob2026Assistant",
+        "UndatedJob2026Assistant",
+    ]
+
+
+def test_recently_added_first_uses_stable_title_tiebreaker():
+    zed = JobPosting(
+        job_id="ZedJob2026Assistant",
+        title="Zed Role",
+        institution="Example University",
+        country="US",
+        added_at=date(2026, 5, 1),
+    )
+    alpha = JobPosting(
+        job_id="AlphaJob2026Assistant",
+        title="Alpha Role",
+        institution="Example University",
+        country="US",
+        added_at=date(2026, 5, 1),
+    )
+
+    ordered = recently_added_first([zed, alpha])
+
+    assert [job.job_id for job in ordered] == [
+        "AlphaJob2026Assistant",
+        "ZedJob2026Assistant",
+    ]

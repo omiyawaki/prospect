@@ -14,7 +14,7 @@ from urllib.parse import unquote
 from prospect.filters import screen_verdict
 from prospect.index import Index
 from prospect.institutions import categories_for_job, infer_institution_kind
-from prospect.store import Library
+from prospect.store import Library, recently_added_first
 
 
 REFRESH_INTERVAL_S = 60
@@ -75,10 +75,7 @@ def _job_detail(job) -> dict:
 
 def _list_jobs(lib: Library, idx: Index) -> dict:
     idx.refresh()
-    jobs = sorted(
-        lib.iter_jobs(),
-        key=lambda j: (j.deadline is None, j.deadline or "9999-99-99", j.institution, j.title),
-    )
+    jobs = recently_added_first(lib.iter_jobs())
     entries = [_job_summary(j) for j in jobs]
     return {"count": len(entries), "entries": entries}
 

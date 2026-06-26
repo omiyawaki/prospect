@@ -19,7 +19,7 @@ from prospect.filters import evaluate, screen_verdict
 from prospect.index import Index
 from prospect.keys import disambiguate, generate, is_valid as job_id_is_valid
 from prospect.schema import STATUS_ENUM, JobPosting, ValidationError, validate
-from prospect.store import Library
+from prospect.store import Library, recently_added_first
 
 
 DEFAULT_LIBRARY_ROOT = Path("~/Documents/prospect").expanduser()
@@ -350,14 +350,9 @@ def cmd_search(args: argparse.Namespace) -> int:
 
 def cmd_ls(args: argparse.Namespace) -> int:
     lib = _library()
-    idx = _ensure_indexed(lib)
-    conn = idx.connect()
-    rows = conn.execute(
-        "SELECT job_id FROM records ORDER BY COALESCE(deadline, '9999-99-99'), added_at DESC"
-    ).fetchall()
+    _ensure_indexed(lib)
     count = 0
-    for (job_id,) in rows:
-        job = lib.load(job_id)
+    for job in recently_added_first(lib.iter_jobs()):
         verdict = screen_verdict(job)
         if args.country and job.country != args.country:
             continue

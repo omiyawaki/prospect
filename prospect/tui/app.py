@@ -19,7 +19,7 @@ from textual.widgets import DataTable, Footer, Input, Label, Static, TextArea
 from prospect.filters import evaluate
 from prospect.index import Index
 from prospect.schema import JobPosting
-from prospect.store import Library
+from prospect.store import Library, recently_added_first
 
 
 MIN_QUERY_LEN = 2
@@ -228,10 +228,7 @@ class ProspectApp(App):
 
     def _load_recent(self) -> None:
         rows = []
-        for job in sorted(
-            self.lib.iter_jobs(),
-            key=lambda j: (j.deadline is None, j.deadline or "9999-99-99", j.institution),
-        )[:LIST_LIMIT]:
+        for job in recently_added_first(self.lib.iter_jobs())[:LIST_LIMIT]:
             verdict = evaluate(job)
             rows.append((
                 job.job_id, job.title, job.institution, job.country,

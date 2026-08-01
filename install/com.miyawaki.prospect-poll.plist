@@ -12,8 +12,8 @@
 
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/miyawaki/tools/prospect/.venv/bin/prospect</string>
-        <string>poll</string>
+        <string>/Users/miyawaki/Applications/ToolsPythonRunner.app/Contents/MacOS/ToolsPythonRunner</string>
+        <string>prospect-poll</string>
     </array>
 
     <key>StartCalendarInterval</key>

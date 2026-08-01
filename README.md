@@ -38,9 +38,7 @@ view.
 
 ```bash
 cd ~/tools/prospect
-python3 -m venv .venv
-. .venv/bin/activate
-pip install -e '.[dev]'
+~/tools/bringup/bin/setup-python-env.sh
 
 prospect init
 prospect add \
@@ -56,9 +54,10 @@ prospect tui
 prospect serve --port 8776
 ```
 
-For the `home` backend service used by `prospect-mac`, install
-`install/com.miyawaki.prospect-web.plist` into `~/Library/LaunchAgents`. That
-LaunchAgent binds `0.0.0.0:8776` so the API is reachable over Tailscale.
+For the `home` backend service used by `prospect-mac`, run
+`install/install.sh`. It installs the signed Tools Python Runner and both
+LaunchAgents. The web service binds `0.0.0.0:8776` so the API is reachable over
+Tailscale.
 
 By default records live in `~/Documents/prospect/jobs` and the index lives at
 `~/Library/Caches/prospect/index.sqlite`. Override with `PROSPECT_LIBRARY` and

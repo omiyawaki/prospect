@@ -6,16 +6,12 @@
     <key>Label</key>
     <string>com.miyawaki.prospect-web</string>
 
-    <!-- Tailnet-facing HTTP API for prospect-mac. Binds 0.0.0.0:8776 on mm. -->
+    <!-- Tailnet-facing HTTP API for prospect-mac. Binds 0.0.0.0:8776 on home. -->
 
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/miyawaki/tools/prospect/.venv/bin/prospect</string>
-        <string>serve</string>
-        <string>--host</string>
-        <string>0.0.0.0</string>
-        <string>--port</string>
-        <string>8776</string>
+        <string>/Users/miyawaki/Applications/ToolsPythonRunner.app/Contents/MacOS/ToolsPythonRunner</string>
+        <string>prospect-web</string>
     </array>
 
     <key>RunAtLoad</key>

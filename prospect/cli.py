@@ -718,8 +718,8 @@ def _build_parser() -> argparse.ArgumentParser:
     classify.add_argument("job_id")
     classify.add_argument(
         "--backend",
-        choices=("consensus", "codex", "claude", "gemini"),
-        default="consensus",
+        choices=("consensus", "grok", "codex", "claude", "gemini"),
+        default="grok",
     )
     classify.add_argument("--model")
     classify.add_argument("--dry-run", action="store_true")
@@ -729,8 +729,8 @@ def _build_parser() -> argparse.ArgumentParser:
     classify_screen.add_argument("job_id")
     classify_screen.add_argument(
         "--backend",
-        choices=("consensus", "codex", "claude", "gemini"),
-        default="consensus",
+        choices=("consensus", "grok", "codex", "claude", "gemini"),
+        default="grok",
     )
     classify_screen.add_argument("--model")
     classify_screen.add_argument("--dry-run", action="store_true")
@@ -759,15 +759,15 @@ def _build_parser() -> argparse.ArgumentParser:
     poll.add_argument("--verbose", action="store_true")
     poll.add_argument(
         "--screen-backend",
-        choices=("consensus", "codex", "claude", "gemini", "none"),
-        default=os.environ.get("PROSPECT_SCREEN_BACKEND", "consensus"),
+        choices=("consensus", "grok", "codex", "claude", "gemini", "none"),
+        default=os.environ.get("PROSPECT_SCREEN_BACKEND", "grok"),
         help="LLM role/institution screen backend; use none for deterministic fallback",
     )
     poll.add_argument("--screen-model", default=os.environ.get("PROSPECT_SCREEN_MODEL"))
     poll.add_argument(
         "--topic-backend",
-        choices=("consensus", "codex", "claude", "gemini", "none"),
-        default=os.environ.get("PROSPECT_TOPIC_BACKEND", "consensus"),
+        choices=("consensus", "grok", "codex", "claude", "gemini", "none"),
+        default=os.environ.get("PROSPECT_TOPIC_BACKEND", "grok"),
         help="LLM topic-fit backend for non-skipped jobs; use none for source-only polling",
     )
     poll.add_argument("--topic-model", default=os.environ.get("PROSPECT_TOPIC_MODEL"))

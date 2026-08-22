@@ -28,28 +28,19 @@ def test_build_prompt_separates_role_screen_from_topic_fit():
 def test_classify_screen_consensus_reconciles_available_backends(monkeypatch):
     calls = []
 
-    def fake_claude(prompt, model):
-        calls.append(("claude", "Staff Associate II" in prompt))
-        return TopicVerdict("maybe", "medium", "staff rank is ambiguous", backend="claude", model=model or "haiku")
-
-    def fake_codex(prompt, model):
-        calls.append(("codex", "Staff Associate II" in prompt))
-        return TopicVerdict("maybe", "low", "unclear autonomy", backend="codex", model=model or "default")
-
-    def fake_gemini(prompt, model):
-        calls.append(("gemini", "Staff Associate II" in prompt))
-        return TopicVerdict("skip", "medium", "support title", backend="gemini", model=model or "default")
+    def fake_grok(prompt, model):
+        calls.append(("grok", "Staff Associate II" in prompt))
+        return TopicVerdict("maybe", "medium", "staff rank is ambiguous", backend="grok", model=model or "default")
 
     monkeypatch.setattr("prospect.screen_filter._BACKEND_FNS", {
-        "claude": fake_claude,
-        "codex": fake_codex,
-        "gemini": fake_gemini,
+        "grok": fake_grok,
     })
+    monkeypatch.setattr("prospect.screen_filter._CONSENSUS_BACKENDS", ["grok"])
 
     verdict = classify_screen(_job(), backend="consensus", parallel=False)
 
     assert verdict.decision == "maybe"
-    assert [name for name, _ in calls] == ["claude", "codex", "gemini"]
+    assert [name for name, _ in calls] == ["grok"]
     assert all(saw_title for _, saw_title in calls)
 
 
@@ -58,10 +49,9 @@ def test_classify_screen_consensus_raises_when_all_backends_fail(monkeypatch):
         raise RuntimeError("backend unavailable")
 
     monkeypatch.setattr("prospect.screen_filter._BACKEND_FNS", {
-        "claude": fail,
-        "codex": fail,
-        "gemini": fail,
+        "grok": fail,
     })
+    monkeypatch.setattr("prospect.screen_filter._CONSENSUS_BACKENDS", ["grok"])
 
     with pytest.raises(RuntimeError, match="all screen backends failed"):
         classify_screen(_job(), backend="consensus", parallel=False)

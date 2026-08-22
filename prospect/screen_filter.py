@@ -14,7 +14,7 @@ from typing import Optional
 
 from prospect.filters import evaluate
 from prospect.schema import JobPosting
-from prospect.topic_filter import TopicVerdict, _BACKEND_FNS, reconcile
+from prospect.topic_filter import TopicVerdict, _BACKEND_FNS, _CONSENSUS_BACKENDS, reconcile
 
 
 DEFAULT_CONTEXT = Path("~/tools/paper_intake/interests_context.md").expanduser()
@@ -124,13 +124,16 @@ def classify_screen(
     if backend in _BACKEND_FNS:
         return _BACKEND_FNS[backend](prompt, model)
     if backend == "consensus":
-        if parallel:
+        backends_to_use = {name: _BACKEND_FNS[name] for name in _CONSENSUS_BACKENDS}
+        if not backends_to_use:
+            raise RuntimeError("no consensus backends configured")
+        if parallel and len(backends_to_use) > 1:
             from concurrent.futures import ThreadPoolExecutor
 
-            with ThreadPoolExecutor(max_workers=len(_BACKEND_FNS)) as executor:
+            with ThreadPoolExecutor(max_workers=len(backends_to_use)) as executor:
                 futures = {
                     name: executor.submit(fn, prompt, model)
-                    for name, fn in _BACKEND_FNS.items()
+                    for name, fn in backends_to_use.items()
                 }
                 verdicts = []
                 for name, future in futures.items():
@@ -140,7 +143,7 @@ def classify_screen(
                         sys.stderr.write(f"WARN: {name} screen backend failed: {exc}\n")
         else:
             verdicts = []
-            for name, fn in _BACKEND_FNS.items():
+            for name, fn in backends_to_use.items():
                 try:
                     verdicts.append(fn(prompt, model))
                 except Exception as exc:

@@ -259,6 +259,41 @@ def classify_with_gemini(prompt: str, model: Optional[str] = None,
     )
 
 
+def classify_with_grok(prompt: str, model: Optional[str] = None,
+                       timeout: int = 120) -> TopicVerdict:
+    started = time.time()
+    cmd = [
+        "grok",
+        "-p", prompt,
+        "--output-format", "plain",
+        "--verbatim",
+        "--no-plan",
+        "--no-subagents",
+        "--no-memory",
+        "--disable-web-search",
+    ]
+    if model:
+        cmd += ["-m", model]
+    result = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        stdin=subprocess.DEVNULL,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"grok failed: {result.stderr.strip()[:300]}")
+    data = _parse_verdict_json(result.stdout)
+    return TopicVerdict(
+        decision=data["decision"],
+        confidence=data["confidence"],
+        reason=data["reason"],
+        backend="grok",
+        model=model or "default",
+        latency_s=round(time.time() - started, 2),
+    )
+
+
 _CONF_RANK = {"high": 3, "medium": 2, "low": 1}
 
 
@@ -309,7 +344,10 @@ _BACKEND_FNS = {
     "claude": lambda prompt, model: classify_with_claude(prompt, model=model or "haiku"),
     "codex": lambda prompt, model: classify_with_codex(prompt, model=model),
     "gemini": lambda prompt, model: classify_with_gemini(prompt, model=model),
+    "grok": lambda prompt, model: classify_with_grok(prompt, model=model),
 }
+
+_CONSENSUS_BACKENDS = ["grok"]
 
 
 def classify_job(
@@ -323,13 +361,16 @@ def classify_job(
     if backend in _BACKEND_FNS:
         return _BACKEND_FNS[backend](prompt, model)
     if backend == "consensus":
-        if parallel:
+        backends_to_use = {name: _BACKEND_FNS[name] for name in _CONSENSUS_BACKENDS}
+        if not backends_to_use:
+            raise RuntimeError("no consensus backends configured")
+        if parallel and len(backends_to_use) > 1:
             from concurrent.futures import ThreadPoolExecutor
 
-            with ThreadPoolExecutor(max_workers=len(_BACKEND_FNS)) as executor:
+            with ThreadPoolExecutor(max_workers=len(backends_to_use)) as executor:
                 futures = {
                     name: executor.submit(fn, prompt, model)
-                    for name, fn in _BACKEND_FNS.items()
+                    for name, fn in backends_to_use.items()
                 }
                 verdicts = []
                 for name, future in futures.items():
@@ -339,7 +380,7 @@ def classify_job(
                         sys.stderr.write(f"WARN: {name} topic backend failed: {exc}\n")
         else:
             verdicts = []
-            for name, fn in _BACKEND_FNS.items():
+            for name, fn in backends_to_use.items():
                 try:
                     verdicts.append(fn(prompt, model))
                 except Exception as exc:

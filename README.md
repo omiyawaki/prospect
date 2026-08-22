@@ -22,16 +22,14 @@ constraints and obvious non-openings:
 
 The second filter layer is a topic-fit classifier that reuses the existing
 paper-interest profile by default. Incoming jobs that pass the hard constraints
-are sent through the same style of three-LLM consensus used by
-`paper_intake`/Glean RSS filtering:
+are sent through the same grok LLM used by `paper_intake`/Glean RSS filtering:
 
 - `~/tools/paper_intake/interests.md`
 - `~/tools/paper_intake/interests_context.md`
 
-Claude, Codex, and Gemini vote independently when `--topic-backend consensus`
-is used. Majority wins; direct ties or save/skip disagreements become `maybe`
-for human review. The LLM decision is stored as `topic_fit` with confidence and
-reasoning, and the macOS app hides `topic_fit: skip` items from the default
+Grok is used by default when `--topic-backend grok` or `--topic-backend
+consensus` is used. The LLM decision is stored as `topic_fit` with confidence
+and reasoning, and the macOS app hides `topic_fit: skip` items from the default
 view.
 
 ## Quick Start
@@ -91,12 +89,12 @@ prospect poll --verbose
 filter for jobs that survive that screen. Use `--screen-backend none` for the
 deterministic fallback, `--topic-backend none` for source-shape debugging without
 topic LLM calls, or choose a single backend with `--screen-backend
-claude|codex|gemini` and `--topic-backend claude|codex|gemini`. The `home`
-LaunchAgent currently pins Gemini Flash through `PROSPECT_SCREEN_BACKEND=gemini`,
-`PROSPECT_SCREEN_MODEL=gemini-2.5-flash`, `PROSPECT_TOPIC_BACKEND=gemini`, and
-`PROSPECT_TOPIC_MODEL=gemini-2.5-flash`; the consensus backend remains available
-for manual runs once all three CLIs are healthy in the noninteractive service
-environment.
+grok|claude|codex|gemini` and `--topic-backend grok|claude|codex|gemini`. The
+`home` LaunchAgent uses `PROSPECT_SCREEN_BACKEND=grok` and
+`PROSPECT_TOPIC_BACKEND=grok` by default; the consensus backend (which currently
+runs grok only) remains available for manual runs. Claude, Codex, and Gemini
+remain available as opt-in backends via explicit `--screen-backend` or
+`--topic-backend` flags but are not required.
 
 RSS/Atom sources can use the generic parser or a named parser when a reputable
 board has a stable-but-nonstandard feed shape:

@@ -1,0 +1,12 @@
+[Unit]
+Description=Prospect daily job source poll timer
+Documentation=https://github.com/omiyawaki/prospect
+Requires=prospect-poll.service
+
+[Timer]
+# Run daily at 7:30 AM (matches the macOS launchd schedule)
+OnCalendar=07:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

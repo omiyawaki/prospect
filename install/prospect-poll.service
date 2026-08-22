@@ -1,0 +1,24 @@
+[Unit]
+Description=Prospect job source poller
+Documentation=https://github.com/omiyawaki/prospect
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -m prospect.cli poll --verbose
+StandardOutput=journal
+StandardError=journal
+
+# Environment file for configuration
+EnvironmentFile=-/etc/default/prospect
+EnvironmentFile=-/etc/sysconfig/prospect
+EnvironmentFile=-%E/prospect/env
+
+# Set a reasonable default if no env file is present
+Environment="PROSPECT_LIBRARY=%h/Documents/prospect"
+Environment="PROSPECT_SCREEN_BACKEND=grok"
+Environment="PROSPECT_TOPIC_BACKEND=grok"
+
+[Install]
+WantedBy=default.target

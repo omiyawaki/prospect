@@ -142,3 +142,81 @@ def test_web_server_health_endpoint_responds(tmp_path: Path):
         conn.close()
     except Exception as e:
         pytest.fail(f"Health check failed: {e}")
+
+
+def test_web_server_starts_despite_concurrent_file_access(tmp_path: Path):
+    """Test that web server startup succeeds even if iter_jobs hits errno 11 during idx.refresh().
+    
+    This reproduces the production crash: serve() → idx.refresh() → iter_jobs() → OSError 11.
+    The fix ensures iter_jobs skips unreadable files instead of aborting startup.
+    """
+    lib = Library(tmp_path / "library")
+    
+    # Create jobs
+    for i in range(10):
+        lib.save(JobPosting(
+            job_id=f"StartupJob{i}",
+            title=f"Position {i}",
+            institution="Test University",
+            country="US",
+        ))
+    
+    server_ready = threading.Event()
+    server_started = threading.Event()
+    server_error = []
+    
+    def run_server():
+        try:
+            import os
+            os.environ["PROSPECT_LIBRARY"] = str(tmp_path / "library")
+            os.environ["PROSPECT_INDEX"] = str(tmp_path / "index.sqlite")
+            
+            server_ready.set()
+            # This calls idx.refresh() which calls iter_jobs()
+            # If iter_jobs() crashes on OSError 11, serve() never completes
+            serve(host="127.0.0.1", port=18778)
+            server_started.set()
+        except Exception as e:
+            server_error.append(e)
+    
+    # Start writing files concurrently to trigger potential errno 11
+    def write_during_startup():
+        server_ready.wait()
+        for i in range(10):
+            try:
+                lib.save(JobPosting(
+                    job_id=f"ConcurrentJob{i}",
+                    title=f"Concurrent Position {i}",
+                    institution="Test University",
+                    country="US",
+                ))
+                time.sleep(0.005)
+            except Exception:
+                pass
+    
+    server_thread = threading.Thread(target=run_server, daemon=True)
+    writer_thread = threading.Thread(target=write_during_startup, daemon=True)
+    
+    writer_thread.start()
+    server_thread.start()
+    
+    # Wait for server to complete startup
+    time.sleep(2.0)
+    
+    # Server should not have crashed
+    assert len(server_error) == 0, f"Server crashed during startup: {server_error}"
+    
+    # Server should be serving (even if idx.refresh() skipped some files)
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", 18778, timeout=5)
+        conn.request("GET", "/health")
+        response = conn.getresponse()
+        data = response.read()
+        
+        assert response.status == 200
+        result = json.loads(data.decode("utf-8"))
+        assert result == {"ok": True}
+        
+        conn.close()
+    except Exception as e:
+        pytest.fail(f"Server did not start successfully: {e}")

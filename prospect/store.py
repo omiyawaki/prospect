@@ -179,14 +179,17 @@ class Library:
         """Load a job from a YAML file with retry logic for concurrent access.
         
         Returns None if the file cannot be read after retries (e.g., deleted during iteration).
+        Logs warnings for skipped files to aid debugging.
         """
+        import sys
+        
         for attempt in range(max_retries):
             try:
                 text = path.read_text(encoding="utf-8")
                 return loads(text)
             except OSError as e:
                 # errno 11 is EAGAIN/EWOULDBLOCK (common on macOS for file locks)
-                # errno 35 is EWOULDBLOCK on some systems
+                # errno 35 is EDEADLK on some systems
                 # errno 5 is EIO (I/O error, can occur during concurrent writes)
                 if e.errno in (5, 11, 35) and attempt < max_retries - 1:
                     time.sleep(delay * (attempt + 1))
@@ -194,7 +197,15 @@ class Library:
                 # File might have been deleted during iteration
                 if e.errno == 2 and not path.exists():
                     return None
-                # For other errors or final attempt, re-raise
+                # After all retries, skip the file and log a warning
+                if e.errno in (5, 11, 35):
+                    print(
+                        f"Warning: Skipping {path.name} after {max_retries} retries "
+                        f"(OSError {e.errno}: {e.strerror})",
+                        file=sys.stderr,
+                    )
+                    return None
+                # For other errors, re-raise
                 raise
             except Exception:
                 # Unexpected errors should still propagate

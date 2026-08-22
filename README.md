@@ -53,9 +53,11 @@ prospect serve --port 8776
 ```
 
 For the `home` backend service used by `prospect-mac`, run
-`install/install.sh`. It installs the signed Tools Python Runner and both
-LaunchAgents. The web service binds `0.0.0.0:8776` so the API is reachable over
-Tailscale.
+`install/install.sh` (macOS) or `install/install-linux.sh` (Linux). The macOS
+installer uses LaunchAgents and ToolsPythonRunner.app; the Linux installer uses
+systemd user services. See `install/LINUX.md` for Linux-specific installation
+and configuration. The web service binds `0.0.0.0:8776` so the API is reachable
+over Tailscale.
 
 By default records live in `~/Documents/prospect/jobs` and the index lives at
 `~/Library/Caches/prospect/index.sqlite`. Override with `PROSPECT_LIBRARY` and

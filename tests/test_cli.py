@@ -495,7 +495,7 @@ def test_cli_classify_screen_stores_llm_screen_verdict(tmp_path: Path, monkeypat
     rc = cli.main([
         "classify-screen",
         "Example2026StaffAssociate",
-        "--backend", "gemini",
+        "--backend", "grok",
     ])
 
     assert rc == 0

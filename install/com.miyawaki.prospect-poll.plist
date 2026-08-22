@@ -32,13 +32,9 @@
         <key>HOME</key>
         <string>/Users/miyawaki</string>
         <key>PROSPECT_SCREEN_BACKEND</key>
-        <string>gemini</string>
-        <key>PROSPECT_SCREEN_MODEL</key>
-        <string>gemini-2.5-flash</string>
+        <string>grok</string>
         <key>PROSPECT_TOPIC_BACKEND</key>
-        <string>gemini</string>
-        <key>PROSPECT_TOPIC_MODEL</key>
-        <string>gemini-2.5-flash</string>
+        <string>grok</string>
     </dict>
 
     <key>WorkingDirectory</key>

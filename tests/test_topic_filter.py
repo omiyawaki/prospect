@@ -48,28 +48,19 @@ def test_reconcile_save_skip_tie_demotes_to_maybe():
 def test_classify_job_consensus_reconciles_available_backends(monkeypatch):
     calls = []
 
-    def fake_claude(prompt, model):
-        calls.append(("claude", "Research Scientist in Climate Dynamics" in prompt))
-        return TopicVerdict("keep", "high", "core climate topic", backend="claude", model=model or "haiku")
-
-    def fake_codex(prompt, model):
-        calls.append(("codex", "Research Scientist in Climate Dynamics" in prompt))
-        return TopicVerdict("keep", "medium", "good fit", backend="codex", model=model or "default")
-
-    def fake_gemini(prompt, model):
-        calls.append(("gemini", "Research Scientist in Climate Dynamics" in prompt))
-        return TopicVerdict("maybe", "low", "somewhat broad", backend="gemini", model=model or "default")
+    def fake_grok(prompt, model):
+        calls.append(("grok", "Research Scientist in Climate Dynamics" in prompt))
+        return TopicVerdict("keep", "high", "core climate topic", backend="grok", model=model or "default")
 
     monkeypatch.setattr("prospect.topic_filter._BACKEND_FNS", {
-        "claude": fake_claude,
-        "codex": fake_codex,
-        "gemini": fake_gemini,
+        "grok": fake_grok,
     })
+    monkeypatch.setattr("prospect.topic_filter._CONSENSUS_BACKENDS", ["grok"])
 
     verdict = classify_job(_job(), backend="consensus", parallel=False)
 
     assert verdict.decision == "keep"
-    assert [name for name, _ in calls] == ["claude", "codex", "gemini"]
+    assert [name for name, _ in calls] == ["grok"]
     assert all(saw_title for _, saw_title in calls)
 
 
@@ -78,10 +69,9 @@ def test_classify_job_consensus_raises_when_all_backends_fail(monkeypatch):
         raise RuntimeError("backend unavailable")
 
     monkeypatch.setattr("prospect.topic_filter._BACKEND_FNS", {
-        "claude": fail,
-        "codex": fail,
-        "gemini": fail,
+        "grok": fail,
     })
+    monkeypatch.setattr("prospect.topic_filter._CONSENSUS_BACKENDS", ["grok"])
 
     with pytest.raises(RuntimeError, match="all topic backends failed"):
         classify_job(_job(), backend="consensus", parallel=False)

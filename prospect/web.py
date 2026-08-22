@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import http.server
 import json
+import logging
 import os
 import socketserver
 import threading
@@ -15,6 +16,8 @@ from prospect.filters import screen_verdict
 from prospect.index import Index
 from prospect.institutions import categories_for_job, infer_institution_kind
 from prospect.store import Library, recently_added_first
+
+logger = logging.getLogger(__name__)
 
 
 REFRESH_INTERVAL_S = 60
@@ -108,17 +111,24 @@ def serve(host: str = "127.0.0.1", port: int = 8776) -> None:
             self.wfile.write(payload)
 
         def do_GET(self) -> None:
-            if self.path == "/health":
-                return self._json(200, {"ok": True})
-            if self.path == "/api/jobs":
-                return self._json(200, _list_jobs(lib, idx))
-            if self.path.startswith("/api/jobs/"):
-                job_id = unquote(self.path[len("/api/jobs/"):])
-                if not lib.exists(job_id):
-                    return self._json(404, {"error": "not found"})
-                return self._json(200, _job_detail(lib.load(job_id)))
-            self.send_response(404)
-            self.end_headers()
+            try:
+                if self.path == "/health":
+                    return self._json(200, {"ok": True})
+                if self.path == "/api/jobs":
+                    return self._json(200, _list_jobs(lib, idx))
+                if self.path.startswith("/api/jobs/"):
+                    job_id = unquote(self.path[len("/api/jobs/"):])
+                    if not lib.exists(job_id):
+                        return self._json(404, {"error": "not found"})
+                    return self._json(200, _job_detail(lib.load(job_id)))
+                self.send_response(404)
+                self.end_headers()
+            except Exception as e:
+                logger.exception("Error handling GET %s", self.path)
+                try:
+                    return self._json(500, {"error": "internal server error"})
+                except Exception:
+                    pass
 
         def log_message(self, fmt: str, *args) -> None:  # noqa: A003
             return

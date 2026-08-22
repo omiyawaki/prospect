@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import time
 from datetime import date
 from pathlib import Path
 from typing import Iterable, Iterator, Optional
@@ -150,7 +151,11 @@ class Library:
         return self.path_for(job_id).is_file()
 
     def load(self, job_id: str) -> JobPosting:
-        return loads(self.path_for(job_id).read_text(encoding="utf-8"))
+        path = self.path_for(job_id)
+        job = self._load_with_retry(path)
+        if job is None:
+            raise FileNotFoundError(f"Job file not found or unreadable: {path}")
+        return job
 
     def save(self, job: JobPosting, *, today: Optional[date] = None) -> None:
         self.ensure_dirs()
@@ -166,4 +171,32 @@ class Library:
         if not self.jobs_dir.is_dir():
             return
         for path in sorted(self.jobs_dir.glob("*.yaml")):
-            yield loads(path.read_text(encoding="utf-8"))
+            job = self._load_with_retry(path)
+            if job is not None:
+                yield job
+
+    def _load_with_retry(self, path: Path, max_retries: int = 3, delay: float = 0.05) -> Optional[JobPosting]:
+        """Load a job from a YAML file with retry logic for concurrent access.
+        
+        Returns None if the file cannot be read after retries (e.g., deleted during iteration).
+        """
+        for attempt in range(max_retries):
+            try:
+                text = path.read_text(encoding="utf-8")
+                return loads(text)
+            except OSError as e:
+                # errno 11 is EAGAIN/EWOULDBLOCK (common on macOS for file locks)
+                # errno 35 is EWOULDBLOCK on some systems
+                # errno 5 is EIO (I/O error, can occur during concurrent writes)
+                if e.errno in (5, 11, 35) and attempt < max_retries - 1:
+                    time.sleep(delay * (attempt + 1))
+                    continue
+                # File might have been deleted during iteration
+                if e.errno == 2 and not path.exists():
+                    return None
+                # For other errors or final attempt, re-raise
+                raise
+            except Exception:
+                # Unexpected errors should still propagate
+                raise
+        return None

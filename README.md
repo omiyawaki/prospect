@@ -2,8 +2,8 @@
 
 `prospect` is a local academic-job tracker: YAML job records, a SQLite FTS index,
 a terminal UI, and a small HTTP API for the native macOS frontend
-(`prospect-mac`). In the Glean-style deployment, the API runs on `home` and is
-reached by the Mac app at `http://home.tail5169ee.ts.net:8776`.
+(`prospect-mac`). In the Glean-style deployment, the API runs on `mini` and is
+reached by the Mac app at `http://mini.tail5169ee.ts.net:8776`.
 
 The first filter layer is deterministic and job-specific. It only handles hard
 constraints and obvious non-openings:
@@ -52,7 +52,7 @@ prospect tui
 prospect serve --port 8776
 ```
 
-For the `home` backend service used by `prospect-mac`, run
+For the `mini` backend service used by `prospect-mac`, run
 `install/install.sh` (macOS) or `install/install-linux.sh` (Linux). The macOS
 installer uses LaunchAgents and ToolsPythonRunner.app; the Linux installer uses
 systemd user services. See `install/LINUX.md` for Linux-specific installation
@@ -92,7 +92,7 @@ filter for jobs that survive that screen. Use `--screen-backend none` for the
 deterministic fallback, `--topic-backend none` for source-shape debugging without
 topic LLM calls, or choose a single backend with `--screen-backend
 grok|claude|codex|gemini` and `--topic-backend grok|claude|codex|gemini`. The
-`home` LaunchAgent uses `PROSPECT_SCREEN_BACKEND=grok` and
+`mini` LaunchAgent uses `PROSPECT_SCREEN_BACKEND=grok` and
 `PROSPECT_TOPIC_BACKEND=grok` by default; the consensus backend (which currently
 runs grok only) remains available for manual runs. Claude, Codex, and Gemini
 remain available as opt-in backends via explicit `--screen-backend` or

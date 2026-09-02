@@ -153,10 +153,10 @@ prospect poll --verbose
 | Default index | `~/Library/Caches/prospect/index.sqlite` | (no default override; recommend `~/.cache/prospect/index.sqlite`) |
 | Env file | Inline in `.plist` | `~/.config/prospect/env` |
 | Poll schedule | `StartCalendarInterval` at 7:30 | `OnCalendar=07:30` (systemd timer) |
-| Host check | Installs only on `home` or `mm` | Installs on any Linux host |
+| Host check | Installs only on `mini` or `mm` | Installs on any Linux host |
 | Pixi/bringup integration | Yes (uses `~/tools/bringup`) | No (expects system Python or venv) |
 
-The macOS install remains unchanged and is the production deployment on `home`.
+The macOS install remains unchanged and is the production deployment on `mini`.
 
 ## Troubleshooting
 

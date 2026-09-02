@@ -5,7 +5,7 @@
 `prospect` is a local academic-job tracker: YAML job records, a SQLite FTS
 index, a terminal UI, source polling, and a small HTTP API used by the native
 macOS frontend in `~/tools/prospect-mac`. In the Glean-style deployment, the
-HTTP API runs on `home` and is reached at `http://home.tail5169ee.ts.net:8776`.
+HTTP API runs on `mini` and is reached at `http://mini.tail5169ee.ts.net:8776`.
 
 ## Project rules
 
@@ -23,5 +23,5 @@ HTTP API runs on `home` and is reached at `http://home.tail5169ee.ts.net:8776`.
 ~/tools/bringup/bin/setup-python-env.sh
 pixi run -m ~/tools/bringup/python-env -e tools pytest ~/tools/prospect/tests
 pixi run -m ~/tools/bringup/python-env -e tools prospect tui
-~/tools/prospect/install/install.sh  # installs the home service
+~/tools/prospect/install/install.sh  # installs the mini service
 ```

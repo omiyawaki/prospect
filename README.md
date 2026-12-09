@@ -5,6 +5,8 @@ filters postings against hard eligibility rules and a topic-fit classifier,
 and stores each opening as a YAML record with a searchable SQLite index, a
 terminal UI and a small HTTP API.
 
+## Why
+
 I built it because the relevant postings are scattered across a dozen boards
 and mailing lists, most of them are not a fit, and the ones that are can
 disappear quickly. The tool does the watching and the first-pass screening so

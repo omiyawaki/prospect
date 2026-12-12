@@ -21,7 +21,7 @@ pixi install --manifest-path "$MANIFEST" --environment tools --locked
 pixi run --manifest-path "$MANIFEST" --environment tools prospect --help >/dev/null
 
 case "$HOST" in
-    mini|mm) ;;
+    mini|mm|fractus) ;;
     *)
         echo "Prospect CLI installed; no Prospect backend role for host $HOST."
         exit 0

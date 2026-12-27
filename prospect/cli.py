@@ -506,10 +506,71 @@ def cmd_set(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_poll(args: argparse.Namespace) -> int:
+def _poll_one_source(source, args, lib, idx, counters: dict) -> None:
+    """Poll one source and import its jobs, updating counters in place."""
     from prospect.screen_filter import classify_screen
-    from prospect.sources import load_sources, poll_source
+    from prospect.sources import poll_source
     from prospect.topic_filter import classify_job
+
+    jobs = poll_source(source)
+    if args.limit:
+        jobs = itertools.islice(jobs, args.limit)
+    for job in jobs:
+        year = job.posted_at.year if job.posted_at else date.today().year
+        job.job_id = disambiguate(
+            generate(job.institution, year, job.title),
+            _existing_ids(idx),
+        )
+        duplicate = _duplicate_for(job, idx)
+        if duplicate:
+            if args.verbose:
+                print(f"duplicate {duplicate}: {job.title}")
+            continue
+        if args.screen_backend == "none":
+            screen = evaluate(job)
+            job.screen_fit = screen.decision
+            job.screen_confidence = screen.confidence
+            job.screen_reason = "; ".join(screen.reasons)
+        else:
+            try:
+                screen_verdict_ = classify_screen(
+                    job, backend=args.screen_backend, model=args.screen_model
+                )
+            except Exception as e:
+                counters["filter_errors"] += 1
+                _err(f"screen filter failed for {job.title!r}: {e}")
+                continue
+            job.screen_fit = screen_verdict_.decision
+            job.screen_confidence = screen_verdict_.confidence
+            job.screen_reason = screen_verdict_.reason
+        verdict = screen_verdict(job)
+        if verdict.decision != "skip" and args.topic_backend != "none":
+            try:
+                topic_verdict = classify_job(
+                    job, backend=args.topic_backend, model=args.topic_model
+                )
+            except Exception as e:
+                counters["filter_errors"] += 1
+                _err(f"topic filter failed for {job.title!r}: {e}")
+                continue
+            job.topic_fit = topic_verdict.decision
+            job.topic_confidence = topic_verdict.confidence
+            job.topic_reason = topic_verdict.reason
+        if args.dry_run:
+            topic = job.topic_fit or "-"
+            print(
+                f"{verdict.decision:<6} {topic:<6} "
+                f"{source.id:<30} {job.institution[:30]:<30} {job.title[:90]}"
+            )
+            continue
+        lib.save(job)
+        idx._upsert(job)
+        counters["imported"] += 1
+        print(job.job_id)
+
+
+def cmd_poll(args: argparse.Namespace) -> int:
+    from prospect.sources import load_sources
 
     lib = _library()
     idx = _index(lib)
@@ -519,66 +580,25 @@ def cmd_poll(args: argparse.Namespace) -> int:
     if args.only:
         wanted = set(args.only)
         sources = [s for s in sources if s.id in wanted]
-    imported = 0
     polled = False
-    filter_errors = 0
+    source_errors = 0
+    counters = {"imported": 0, "filter_errors": 0}
     for source in sources:
         polled = True
-        jobs = poll_source(source)
-        if args.limit:
-            jobs = itertools.islice(jobs, args.limit)
-        for job in jobs:
-            year = job.posted_at.year if job.posted_at else date.today().year
-            job.job_id = disambiguate(
-                generate(job.institution, year, job.title),
-                _existing_ids(idx),
-            )
-            duplicate = _duplicate_for(job, idx)
-            if duplicate:
-                if args.verbose:
-                    print(f"duplicate {duplicate}: {job.title}")
-                continue
-            if args.screen_backend == "none":
-                screen = evaluate(job)
-                job.screen_fit = screen.decision
-                job.screen_confidence = screen.confidence
-                job.screen_reason = "; ".join(screen.reasons)
-            else:
-                try:
-                    screen_verdict_ = classify_screen(
-                        job, backend=args.screen_backend, model=args.screen_model
-                    )
-                except Exception as e:
-                    filter_errors += 1
-                    _err(f"screen filter failed for {job.title!r}: {e}")
-                    continue
-                job.screen_fit = screen_verdict_.decision
-                job.screen_confidence = screen_verdict_.confidence
-                job.screen_reason = screen_verdict_.reason
-            verdict = screen_verdict(job)
-            if verdict.decision != "skip" and args.topic_backend != "none":
-                try:
-                    topic_verdict = classify_job(
-                        job, backend=args.topic_backend, model=args.topic_model
-                    )
-                except Exception as e:
-                    filter_errors += 1
-                    _err(f"topic filter failed for {job.title!r}: {e}")
-                    continue
-                job.topic_fit = topic_verdict.decision
-                job.topic_confidence = topic_verdict.confidence
-                job.topic_reason = topic_verdict.reason
-            if args.dry_run:
-                topic = job.topic_fit or "-"
-                print(
-                    f"{verdict.decision:<6} {topic:<6} "
-                    f"{source.id:<30} {job.institution[:30]:<30} {job.title[:90]}"
-                )
-                continue
-            lib.save(job)
-            idx._upsert(job)
-            imported += 1
-            print(job.job_id)
+        try:
+            _poll_one_source(source, args, lib, idx, counters)
+        except Exception as e:
+            # One unreachable or rejecting source (e.g. a Workday board
+            # answering 422/429) must not abort the rest of the poll.
+            source_errors += 1
+            _err(f"source {source.id} failed: {type(e).__name__}: {e}")
+            continue
+    imported = counters["imported"]
+    filter_errors = counters["filter_errors"]
+    if source_errors:
+        _err(f"{source_errors} of {len(sources)} sources failed")
+    if sources and source_errors == len(sources):
+        return 1
     if filter_errors and not imported:
         return 1
     return 0 if imported or args.dry_run or polled else 1

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -1819,22 +1820,36 @@ def _fetch_json(
     *,
     timeout: float = 30.0,
     payload: Optional[dict] = None,
+    retries: int = 3,
 ) -> dict:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     method = "POST" if payload is not None else "GET"
-    req = urllib.request.Request(
-        url,
-        data=data,
-        method=method,
-        headers={
-            "Accept": "application/json",
-            "Content-Type": "application/json",
-            "User-Agent": "Mozilla/5.0 prospect/0.1 academic job tracker",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as response:
-        body = response.read()
-        charset = response.headers.get_content_charset() or "utf-8"
+    for attempt in range(retries + 1):
+        req = urllib.request.Request(
+            url,
+            data=data,
+            method=method,
+            headers={
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                "User-Agent": "Mozilla/5.0 prospect/0.1 academic job tracker",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                body = response.read()
+                charset = response.headers.get_content_charset() or "utf-8"
+            break
+        except urllib.error.HTTPError as e:
+            # Workday bot protection answers 429 intermittently; back off and retry
+            # before giving up on this request.
+            if e.code not in (429, 503) or attempt == retries:
+                raise
+            delay = min(60.0, 5.0 * (2 ** attempt))
+            retry_after = e.headers.get("Retry-After") if e.headers else None
+            if retry_after and retry_after.strip().isdigit():
+                delay = min(60.0, float(retry_after.strip()))
+            time.sleep(delay)
     parsed = json.loads(body.decode(charset, errors="replace"))
     return parsed if isinstance(parsed, dict) else {}
 
@@ -1985,7 +2000,12 @@ def poll_workday(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[Job
         if not isinstance(postings, list) or not postings:
             return
         total_raw = page.get("total")
-        total = total_raw if isinstance(total_raw, int) else offset + len(postings)
+        # Workday reports "total" only on the first page; later pages send 0,
+        # which must not be read as "no more results".
+        if isinstance(total_raw, int) and total_raw > 0:
+            total = total_raw
+        elif total is None:
+            total = offset + len(postings)
         for listing in postings:
             if not isinstance(listing, dict):
                 continue
@@ -2000,6 +2020,8 @@ def poll_workday(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[Job
             if _workday_source_allows(source, job):
                 yield enrich_job(job)
         offset += len(postings)
+        if len(postings) < page_size:
+            return
 
 
 def _sitemap_locs_recursive(

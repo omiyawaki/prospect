@@ -1480,6 +1480,97 @@ def _http_error(url, code):
     return urllib.error.HTTPError(url, code, "err", {}, io.BytesIO(b""))
 
 
+def test_fetch_json_honors_capped_retry_after(monkeypatch):
+    import io
+    import urllib.error
+    import prospect.sources as sources
+    from prospect.rate_limit import HttpRateLimit, set_limiter
+
+    sleeps = []
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=30.0):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise urllib.error.HTTPError(
+                req.full_url, 429, "err", {"Retry-After": "120"}, io.BytesIO(b"")
+            )
+
+        class Resp(io.BytesIO):
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+        resp = Resp(b'{"ok": true}')
+        resp.headers = type("H", (), {"get_content_charset": lambda self: "utf-8"})()
+        return resp
+
+    set_limiter(HttpRateLimit(
+        max_retry_after_s=15.0,
+        source_retry_budget_s=10_000.0,
+        circuit_threshold=10_000,
+        host_min_interval_s=0.0,
+    ))
+    monkeypatch.setattr(sources.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(sources.time, "sleep", lambda s: sleeps.append(s))
+    assert sources._fetch_json("https://example.wd1.myworkdayjobs.com/jobs", payload={}) == {"ok": True}
+    assert sleeps == [15.0]
+
+
+def test_fetch_json_source_budget_stops_retries(monkeypatch):
+    import pytest
+    import prospect.sources as sources
+    from prospect.rate_limit import HttpRateLimit, RateLimitedError, set_limiter
+
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=30.0):
+        calls["n"] += 1
+        raise _http_error(req.full_url, 429)
+
+    limiter = HttpRateLimit(
+        max_retry_after_s=15.0,
+        source_retry_budget_s=5.0,
+        circuit_threshold=10_000,
+        host_min_interval_s=0.0,
+    )
+    set_limiter(limiter)
+    monkeypatch.setattr(sources.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(sources.time, "sleep", lambda s: None)
+    with limiter.source_scope("example-workday"):
+        with pytest.raises(RateLimitedError, match="retry budget exhausted"):
+            sources._fetch_json("https://example.wd1.myworkdayjobs.com/jobs", payload={})
+    assert calls["n"] == 1
+
+
+def test_fetch_json_opens_workday_circuit_after_consecutive_429s(monkeypatch):
+    import pytest
+    import prospect.sources as sources
+    from prospect.rate_limit import HttpRateLimit, RateLimitedError, set_limiter
+
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=30.0):
+        calls["n"] += 1
+        raise _http_error(req.full_url, 429)
+
+    limiter = HttpRateLimit(
+        max_retry_after_s=1.0,
+        source_retry_budget_s=10_000.0,
+        circuit_threshold=3,
+        host_min_interval_s=0.0,
+    )
+    set_limiter(limiter)
+    monkeypatch.setattr(sources.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(sources.time, "sleep", lambda s: None)
+    with pytest.raises(RateLimitedError, match="circuit open"):
+        sources._fetch_json("https://alpha.wd1.myworkdayjobs.com/jobs", payload={})
+    assert limiter.is_circuit_open("https://beta.wd5.myworkdayjobs.com/jobs")
+    with pytest.raises(RateLimitedError, match="circuit open"):
+        sources._fetch_json("https://beta.wd5.myworkdayjobs.com/jobs", payload={})
+    assert calls["n"] == 3
+
+
 def test_fetch_json_retries_429_then_succeeds(monkeypatch):
     import io
     import prospect.sources as sources
@@ -1509,9 +1600,9 @@ def test_fetch_json_retries_429_then_succeeds(monkeypatch):
 
 
 def test_fetch_json_gives_up_after_retries(monkeypatch):
-    import urllib.error
     import pytest
     import prospect.sources as sources
+    from prospect.rate_limit import HttpRateLimit, RateLimitedError, set_limiter
 
     calls = {"n": 0}
 
@@ -1519,9 +1610,15 @@ def test_fetch_json_gives_up_after_retries(monkeypatch):
         calls["n"] += 1
         raise _http_error(req.full_url, 429)
 
+    set_limiter(HttpRateLimit(
+        max_retry_after_s=15.0,
+        source_retry_budget_s=10_000.0,
+        circuit_threshold=10_000,
+        host_min_interval_s=0.0,
+    ))
     monkeypatch.setattr(sources.urllib.request, "urlopen", fake_urlopen)
     monkeypatch.setattr(sources.time, "sleep", lambda s: None)
-    with pytest.raises(urllib.error.HTTPError):
+    with pytest.raises(RateLimitedError, match="after 3 attempts"):
         sources._fetch_json("https://example.test/jobs", payload={}, retries=2)
     assert calls["n"] == 3
 

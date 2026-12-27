@@ -1,3 +1,4 @@
+import json
 from datetime import date
 from pathlib import Path
 
@@ -369,7 +370,7 @@ sources:
     assert "Planetary magnetometry" in text
 
 
-def test_cli_poll_skips_import_when_llm_filter_fails(tmp_path: Path, monkeypatch, capsys):
+def test_cli_poll_saves_maybe_when_llm_filter_fails(tmp_path: Path, monkeypatch, capsys):
     monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
     monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
     sources = tmp_path / "sources.yaml"
@@ -406,9 +407,120 @@ sources:
         "--topic-backend", "consensus",
     ])
 
-    assert rc == 1
-    assert "topic filter failed" in capsys.readouterr().err
-    assert not (tmp_path / "library" / "jobs").exists()
+    assert rc == 0
+    err = capsys.readouterr().err
+    assert "topic filter failed" in err
+    [saved] = list((tmp_path / "library" / "jobs").glob("*.yaml"))
+    text = saved.read_text(encoding="utf-8")
+    assert "topic_fit: maybe" in text
+    assert "topic_confidence: low" in text
+    assert "topic filter failed" in text
+
+
+def test_cli_poll_saves_maybe_when_screen_filter_fails(tmp_path: Path, monkeypatch, capsys):
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(
+        """
+sources:
+  - id: fake
+    type: rss
+    url: https://example.edu/feed.xml
+""",
+        encoding="utf-8",
+    )
+    incoming = JobPosting(
+        job_id="Candidate",
+        title="Assistant Professor in Atmospheric Science",
+        institution="Example University",
+        country="US",
+        institution_kind="r1",
+        url="https://example.edu/jobs/assistant",
+        source="fake",
+        external_id="fake-1",
+    )
+    monkeypatch.setattr("prospect.sources.poll_rss", lambda source: iter([incoming]))
+
+    def fail_screen(job, backend, model=None):
+        raise RuntimeError("grok returned invalid JSON")
+
+    def fail_topic(*args, **kwargs):
+        raise RuntimeError("topic should still run after screen maybe")
+
+    monkeypatch.setattr("prospect.screen_filter.classify_screen", fail_screen)
+    monkeypatch.setattr("prospect.topic_filter.classify_job", fail_topic)
+
+    rc = cli.main([
+        "poll",
+        "--sources", str(sources),
+        "--screen-backend", "grok",
+        "--topic-backend", "grok",
+    ])
+
+    assert rc == 0
+    [saved] = list((tmp_path / "library" / "jobs").glob("*.yaml"))
+    text = saved.read_text(encoding="utf-8")
+    assert "screen_fit: maybe" in text
+    assert "screen filter failed" in text
+    assert "topic_fit: maybe" in text
+    assert "topic filter failed" in text
+
+
+def test_cli_poll_retries_prose_then_saves_maybe(tmp_path: Path, monkeypatch, capsys):
+    import subprocess
+
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(tmp_path / "library"))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
+    monkeypatch.setattr("prospect.topic_filter._GROK_JSON_SCHEMA_SUPPORTED", False)
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(
+        """
+sources:
+  - id: fake
+    type: rss
+    url: https://example.edu/feed.xml
+""",
+        encoding="utf-8",
+    )
+    incoming = JobPosting(
+        job_id="Candidate",
+        title="Assistant Professor in Atmospheric Science",
+        institution="Example University",
+        country="US",
+        institution_kind="r1",
+        url="https://example.edu/jobs/assistant",
+        source="fake",
+        external_id="fake-1",
+        description="",
+    )
+    monkeypatch.setattr("prospect.sources.poll_rss", lambda source: iter([incoming]))
+    calls = {"n": 0}
+
+    def fake_run(cmd, capture_output=False, text=False, timeout=None, stdin=None):
+        calls["n"] += 1
+        return subprocess.CompletedProcess(
+            cmd,
+            0,
+            stdout="The posting has no description, so I am checking whether the title fits.",
+            stderr="",
+        )
+
+    monkeypatch.setattr("prospect.topic_filter.subprocess.run", fake_run)
+
+    rc = cli.main([
+        "poll",
+        "--sources", str(sources),
+        "--screen-backend", "none",
+        "--topic-backend", "grok",
+    ])
+
+    assert rc == 0
+    assert calls["n"] == 2
+    [saved] = list((tmp_path / "library" / "jobs").glob("*.yaml"))
+    text = saved.read_text(encoding="utf-8")
+    assert "topic_fit: maybe" in text
+    assert "topic filter failed" in text
 
 
 def test_cli_poll_stores_llm_screen_verdict_and_skips_topic_when_screen_skip(
@@ -537,6 +649,7 @@ def test_cli_poll_continues_after_one_source_fails(tmp_path: Path, monkeypatch, 
         yield incoming
 
     monkeypatch.setenv("PROSPECT_LIBRARY", str(library))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
     monkeypatch.setattr("prospect.sources.poll_source", poll_source)
     rc = cli.main(["poll", "--sources", str(sources), "--screen-backend", "none", "--topic-backend", "none"])
     assert rc == 0
@@ -566,3 +679,100 @@ def test_cli_poll_fails_when_every_source_fails(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("PROSPECT_LIBRARY", str(library))
     monkeypatch.setattr("prospect.sources.poll_source", poll_source)
     assert cli.main(["poll", "--sources", str(sources)]) == 1
+
+
+def test_prioritize_skipped_sources_moves_deferred_ids_first():
+    class Src:
+        def __init__(self, id):
+            self.id = id
+
+    sources = [Src("rss"), Src("workday-a"), Src("workday-b")]
+    ordered = cli._prioritize_skipped_sources(sources, {"workday-b", "workday-a"})
+    assert [source.id for source in ordered] == ["workday-a", "workday-b", "rss"]
+
+
+def _workday_sources_yaml() -> str:
+    return (
+        "sources:\n"
+        "  - id: good-rss\n"
+        "    type: rss\n"
+        "    parser: rss\n"
+        "    url: https://example.test/feed\n"
+        "  - id: workday-a\n"
+        "    type: workday\n"
+        "    parser: workday\n"
+        "    url: https://alpha.wd1.myworkdayjobs.com/External\n"
+        "  - id: workday-b\n"
+        "    type: workday\n"
+        "    parser: workday\n"
+        "    url: https://beta.wd5.myworkdayjobs.com/Careers\n"
+    )
+
+
+def test_cli_poll_workday_circuit_defers_remaining_and_retries_first_next_run(
+    tmp_path: Path, monkeypatch, capsys
+):
+    import io
+    import urllib.error
+
+    library = tmp_path / "library"
+    library.mkdir()
+    sources = library / "sources.yaml"
+    sources.write_text(_workday_sources_yaml())
+    incoming = JobPosting(
+        job_id="Candidate",
+        title="Assistant Professor of Climate Science",
+        institution="Example University",
+        country="US",
+        url="https://example.test/job",
+        source="good-rss",
+    )
+    fetched = []
+
+    def fake_urlopen(req, timeout=30.0):
+        fetched.append(req.full_url)
+        raise urllib.error.HTTPError(req.full_url, 429, "err", {}, io.BytesIO(b""))
+
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(library))
+    monkeypatch.setenv("PROSPECT_INDEX", str(tmp_path / "index.sqlite"))
+    monkeypatch.setenv("PROSPECT_HTTP_HOST_MIN_INTERVAL_S", "0")
+    monkeypatch.setenv("PROSPECT_HTTP_CIRCUIT_THRESHOLD", "3")
+    monkeypatch.setenv("PROSPECT_HTTP_MAX_RETRY_AFTER_S", "0")
+    monkeypatch.setattr("prospect.sources.poll_rss", lambda source: iter([incoming]))
+    monkeypatch.setattr("prospect.sources.urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr("prospect.sources.time.sleep", lambda s: None)
+    monkeypatch.setattr("prospect.rate_limit.time.sleep", lambda s: None)
+
+    rc = cli.main([
+        "poll",
+        "--sources", str(sources),
+        "--screen-backend", "none",
+        "--topic-backend", "none",
+    ])
+
+    assert rc == 0
+    err = capsys.readouterr().err
+    assert "source workday-a skipped" in err
+    assert "source workday-b skipped" in err
+    assert "deferred to next run" in err
+    assert list((library / "jobs").glob("*.yaml"))
+    state = json.loads((library / "poll-state.json").read_text(encoding="utf-8"))
+    assert {item["id"] for item in state["skipped_sources"]} == {"workday-a", "workday-b"}
+    assert fetched
+    assert all("myworkdayjobs.com" in url for url in fetched)
+    assert any("alpha.wd1.myworkdayjobs.com" in url for url in fetched)
+    assert not any("beta.wd5.myworkdayjobs.com" in url for url in fetched)
+
+    fetched.clear()
+    rc = cli.main([
+        "poll",
+        "--sources", str(sources),
+        "--screen-backend", "none",
+        "--topic-backend", "none",
+    ])
+    err2 = capsys.readouterr().err
+    assert rc == 0
+    assert "source workday-a skipped" in err2
+    assert "source workday-b skipped" in err2
+    assert fetched
+    assert any("alpha.wd1.myworkdayjobs.com" in url for url in fetched)

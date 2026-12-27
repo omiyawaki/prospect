@@ -1472,3 +1472,96 @@ def test_poll_source_dispatches_academicjobsonline(monkeypatch):
     assert job.institution == "Caltech"
     assert job.institution_kind == "r1"
     assert job.external_id == "10"
+
+
+def _http_error(url, code):
+    import io
+    import urllib.error
+    return urllib.error.HTTPError(url, code, "err", {}, io.BytesIO(b""))
+
+
+def test_fetch_json_retries_429_then_succeeds(monkeypatch):
+    import io
+    import prospect.sources as sources
+
+    calls = {"n": 0}
+
+    class Resp(io.BytesIO):
+        headers = {"Content-Type": "application/json"}
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def get_content_charset(self):
+            return None
+    Resp.headers = type("H", (), {"get_content_charset": lambda self: "utf-8"})()
+
+    def fake_urlopen(req, timeout=30.0):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise _http_error(req.full_url, 429)
+        return Resp(b'{"ok": true}')
+
+    monkeypatch.setattr(sources.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(sources.time, "sleep", lambda s: None)
+    assert sources._fetch_json("https://example.test/jobs", payload={}) == {"ok": True}
+    assert calls["n"] == 3
+
+
+def test_fetch_json_gives_up_after_retries(monkeypatch):
+    import urllib.error
+    import pytest
+    import prospect.sources as sources
+
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=30.0):
+        calls["n"] += 1
+        raise _http_error(req.full_url, 429)
+
+    monkeypatch.setattr(sources.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(sources.time, "sleep", lambda s: None)
+    with pytest.raises(urllib.error.HTTPError):
+        sources._fetch_json("https://example.test/jobs", payload={}, retries=2)
+    assert calls["n"] == 3
+
+
+def test_fetch_json_does_not_retry_422(monkeypatch):
+    import urllib.error
+    import pytest
+    import prospect.sources as sources
+
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=30.0):
+        calls["n"] += 1
+        raise _http_error(req.full_url, 422)
+
+    monkeypatch.setattr(sources.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(sources.time, "sleep", lambda s: None)
+    with pytest.raises(urllib.error.HTTPError):
+        sources._fetch_json("https://example.test/jobs", payload={})
+    assert calls["n"] == 1
+
+
+def test_poll_workday_paginates_when_later_pages_report_zero_total(monkeypatch):
+    from prospect.sources import SourceConfig, poll_workday
+
+    pages = {
+        0: {"total": 45, "jobPostings": [{"title": f"Job {i}", "externalPath": ""} for i in range(20)]},
+        20: {"total": 0, "jobPostings": [{"title": f"Job {i}", "externalPath": ""} for i in range(20, 40)]},
+        40: {"total": 0, "jobPostings": [{"title": f"Job {i}", "externalPath": ""} for i in range(40, 45)]},
+    }
+
+    def fetch_json(url, timeout=30.0, payload=None):
+        return pages[payload["offset"]]
+
+    monkeypatch.setattr("prospect.sources._fetch_json", fetch_json)
+    source = SourceConfig(
+        id="example-workday",
+        type="workday",
+        parser="workday",
+        url="https://example.wd1.myworkdayjobs.com/External",
+    )
+    jobs = list(poll_workday(source))
+    assert len(jobs) == 45

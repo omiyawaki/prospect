@@ -503,3 +503,66 @@ def test_cli_classify_screen_stores_llm_screen_verdict(tmp_path: Path, monkeypat
     assert loaded.screen_fit == "maybe"
     assert loaded.screen_confidence == "medium"
     assert loaded.screen_reason.startswith("Staff appointment")
+
+
+def test_cli_poll_continues_after_one_source_fails(tmp_path: Path, monkeypatch, capsys):
+    import urllib.error
+
+    library = tmp_path / "library"
+    library.mkdir()
+    sources = library / "sources.yaml"
+    sources.write_text(
+        "sources:\n"
+        "  - id: broken-workday\n"
+        "    type: workday\n"
+        "    parser: workday\n"
+        "    url: https://example.wd1.myworkdayjobs.com/External\n"
+        "  - id: good-rss\n"
+        "    type: rss\n"
+        "    parser: rss\n"
+        "    url: https://example.test/feed\n"
+    )
+    incoming = JobPosting(
+        job_id="Candidate",
+        title="Assistant Professor of Climate Science",
+        institution="Example University",
+        country="US",
+        url="https://example.test/job",
+        source="good-rss",
+    )
+
+    def poll_source(source):
+        if source.id == "broken-workday":
+            raise urllib.error.HTTPError(source.url, 422, "Unprocessable Entity", {}, None)
+        yield incoming
+
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(library))
+    monkeypatch.setattr("prospect.sources.poll_source", poll_source)
+    rc = cli.main(["poll", "--sources", str(sources), "--screen-backend", "none", "--topic-backend", "none"])
+    assert rc == 0
+    err = capsys.readouterr().err
+    assert "source broken-workday failed" in err
+    assert list((library / "jobs").glob("*.yaml"))
+
+
+def test_cli_poll_fails_when_every_source_fails(tmp_path: Path, monkeypatch):
+    import urllib.error
+
+    library = tmp_path / "library"
+    library.mkdir()
+    sources = library / "sources.yaml"
+    sources.write_text(
+        "sources:\n"
+        "  - id: broken-workday\n"
+        "    type: workday\n"
+        "    parser: workday\n"
+        "    url: https://example.wd1.myworkdayjobs.com/External\n"
+    )
+
+    def poll_source(source):
+        raise urllib.error.HTTPError(source.url, 429, "Too Many Requests", {}, None)
+        yield
+
+    monkeypatch.setenv("PROSPECT_LIBRARY", str(library))
+    monkeypatch.setattr("prospect.sources.poll_source", poll_source)
+    assert cli.main(["poll", "--sources", str(sources)]) == 1

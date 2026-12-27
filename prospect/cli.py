@@ -18,6 +18,7 @@ from typing import Iterable, Optional
 from prospect.filters import evaluate, screen_verdict
 from prospect.index import Index
 from prospect.keys import disambiguate, generate, is_valid as job_id_is_valid
+from prospect.rate_limit import HttpRateLimit, RateLimitedError, set_limiter
 from prospect.schema import STATUS_ENUM, JobPosting, ValidationError, validate
 from prospect.store import Library, recently_added_first
 
@@ -539,10 +540,13 @@ def _poll_one_source(source, args, lib, idx, counters: dict) -> None:
             except Exception as e:
                 counters["filter_errors"] += 1
                 _err(f"screen filter failed for {job.title!r}: {e}")
-                continue
-            job.screen_fit = screen_verdict_.decision
-            job.screen_confidence = screen_verdict_.confidence
-            job.screen_reason = screen_verdict_.reason
+                job.screen_fit = "maybe"
+                job.screen_confidence = "low"
+                job.screen_reason = f"screen filter failed: {e}"
+            else:
+                job.screen_fit = screen_verdict_.decision
+                job.screen_confidence = screen_verdict_.confidence
+                job.screen_reason = screen_verdict_.reason
         verdict = screen_verdict(job)
         if verdict.decision != "skip" and args.topic_backend != "none":
             try:
@@ -552,10 +556,13 @@ def _poll_one_source(source, args, lib, idx, counters: dict) -> None:
             except Exception as e:
                 counters["filter_errors"] += 1
                 _err(f"topic filter failed for {job.title!r}: {e}")
-                continue
-            job.topic_fit = topic_verdict.decision
-            job.topic_confidence = topic_verdict.confidence
-            job.topic_reason = topic_verdict.reason
+                job.topic_fit = "maybe"
+                job.topic_confidence = "low"
+                job.topic_reason = f"topic filter failed: {e}"
+            else:
+                job.topic_fit = topic_verdict.decision
+                job.topic_confidence = topic_verdict.confidence
+                job.topic_reason = topic_verdict.reason
         if args.dry_run:
             topic = job.topic_fit or "-"
             print(
@@ -569,6 +576,44 @@ def _poll_one_source(source, args, lib, idx, counters: dict) -> None:
         print(job.job_id)
 
 
+def _poll_state_path(lib: Library) -> Path:
+    return lib.root / "poll-state.json"
+
+
+def _load_poll_state(lib: Library) -> dict:
+    path = _poll_state_path(lib)
+    if not path.is_file():
+        return {"skipped_sources": []}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"skipped_sources": []}
+    if not isinstance(data, dict):
+        return {"skipped_sources": []}
+    skipped = data.get("skipped_sources") or []
+    if not isinstance(skipped, list):
+        skipped = []
+    return {"skipped_sources": skipped}
+
+
+def _save_poll_state(lib: Library, skipped: list[dict]) -> None:
+    path = _poll_state_path(lib)
+    if not skipped:
+        path.unlink(missing_ok=True)
+        return
+    lib.root.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps({"skipped_sources": skipped}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def _prioritize_skipped_sources(sources, skipped_ids: set[str]):
+    head = [source for source in sources if source.id in skipped_ids]
+    tail = [source for source in sources if source.id not in skipped_ids]
+    return head + tail
+
+
 def cmd_poll(args: argparse.Namespace) -> int:
     from prospect.sources import load_sources
 
@@ -580,26 +625,63 @@ def cmd_poll(args: argparse.Namespace) -> int:
     if args.only:
         wanted = set(args.only)
         sources = [s for s in sources if s.id in wanted]
+    state = _load_poll_state(lib)
+    skipped_by_id = {
+        item["id"]: item
+        for item in state.get("skipped_sources") or []
+        if isinstance(item, dict) and item.get("id")
+    }
+    sources = _prioritize_skipped_sources(sources, set(skipped_by_id))
+    limiter = HttpRateLimit.from_env()
+    set_limiter(limiter)
     polled = False
     source_errors = 0
+    source_skips = 0
     counters = {"imported": 0, "filter_errors": 0}
-    for source in sources:
-        polled = True
-        try:
-            _poll_one_source(source, args, lib, idx, counters)
-        except Exception as e:
-            # One unreachable or rejecting source (e.g. a Workday board
-            # answering 422/429) must not abort the rest of the poll.
-            source_errors += 1
-            _err(f"source {source.id} failed: {type(e).__name__}: {e}")
-            continue
+    try:
+        for source in sources:
+            polled = True
+            if limiter.should_skip_url(source.url):
+                error = RateLimitedError(
+                    "rate-limit circuit open",
+                    reason="circuit_open",
+                )
+                limiter.record_skip(source.id, source.url, error)
+                skipped_by_id[source.id] = limiter.skipped[-1]
+                source_skips += 1
+                _err(f"source {source.id} skipped: rate-limit circuit open")
+                continue
+            try:
+                with limiter.source_scope(source.id):
+                    _poll_one_source(source, args, lib, idx, counters)
+            except RateLimitedError as e:
+                # Honour Retry-After/budget by deferring this source to the next run
+                # instead of sleeping through the rest of the nightly poll.
+                limiter.record_skip(source.id, source.url, e)
+                skipped_by_id[source.id] = limiter.skipped[-1]
+                source_skips += 1
+                _err(f"source {source.id} skipped: {e}")
+                continue
+            except Exception as e:
+                # One unreachable or rejecting source (e.g. a Workday board
+                # answering 422) must not abort the rest of the poll.
+                source_errors += 1
+                skipped_by_id.pop(source.id, None)
+                _err(f"source {source.id} failed: {type(e).__name__}: {e}")
+                continue
+            skipped_by_id.pop(source.id, None)
+    finally:
+        _save_poll_state(lib, list(skipped_by_id.values()))
+        set_limiter(None)
     imported = counters["imported"]
     filter_errors = counters["filter_errors"]
     if source_errors:
         _err(f"{source_errors} of {len(sources)} sources failed")
+    if source_skips:
+        _err(f"{source_skips} of {len(sources)} sources deferred to next run (rate limited)")
+    if filter_errors:
+        _err(f"{filter_errors} postings saved as maybe after filter failure")
     if sources and source_errors == len(sources):
-        return 1
-    if filter_errors and not imported:
         return 1
     return 0 if imported or args.dry_run or polled else 1
 

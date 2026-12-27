@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -18,7 +17,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Optional
 
-from prospect.schema import JobPosting
+from prospect.schema import CONFIDENCE_ENUM, FIT_ENUM, JobPosting
 
 
 DEFAULT_INTERESTS = Path("~/tools/paper_intake/interests.md").expanduser()
@@ -124,19 +123,123 @@ def build_prompt(job: JobPosting) -> str:
     )
 
 
-def _parse_verdict_json(text: str) -> dict:
+_JSON_ONLY_REMINDER = (
+    "JSON only. Output ONLY a JSON object matching "
+    '{"decision": "keep"|"maybe"|"skip", "confidence": "high"|"medium"|"low", '
+    '"reason": "..."}. No preamble. No commentary. No code fence.'
+)
+
+_GROK_JSON_SCHEMA_SUPPORTED: Optional[bool] = None
+
+
+def _strip_code_fence(text: str) -> str:
     text = text.strip()
-    if text.startswith("```"):
-        lines = text.splitlines()
-        if lines and lines[0].startswith("```"):
-            lines = lines[1:]
-        if lines and lines[-1].strip() == "```":
-            lines = lines[:-1]
-        text = "\n".join(lines).strip()
-    match = re.search(r"\{.*\}", text, re.DOTALL)
-    if not match:
+    if not text.startswith("```"):
+        return text
+    lines = text.splitlines()
+    if lines and lines[0].startswith("```"):
+        lines = lines[1:]
+    if lines and lines[-1].strip() == "```":
+        lines = lines[:-1]
+    return "\n".join(lines).strip()
+
+
+def _extract_balanced_json_object(text: str) -> str:
+    """Return the first balanced {...} object, ignoring braces inside strings."""
+    start = text.find("{")
+    if start < 0:
         raise ValueError(f"no JSON object in output: {text[:200]!r}")
-    return json.loads(match.group(0))
+    depth = 0
+    in_string = False
+    escape = False
+    for index, char in enumerate(text[start:], start):
+        if in_string:
+            if escape:
+                escape = False
+            elif char == "\\":
+                escape = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return text[start:index + 1]
+    raise ValueError(f"unbalanced JSON object in output: {text[:200]!r}")
+
+
+def _coerce_verdict(data: object) -> dict:
+    if not isinstance(data, dict):
+        raise ValueError(f"verdict is not an object: {type(data).__name__}")
+    decision = str(data.get("decision") or "").strip().casefold()
+    confidence = str(data.get("confidence") or "").strip().casefold()
+    if decision not in FIT_ENUM:
+        raise ValueError(f"invalid decision {decision!r}")
+    if confidence not in CONFIDENCE_ENUM:
+        raise ValueError(f"invalid confidence {confidence!r}")
+    reason = data.get("reason", "")
+    if not isinstance(reason, str):
+        reason = str(reason)
+    return {
+        "decision": decision,
+        "confidence": confidence,
+        "reason": reason[:700],
+    }
+
+
+def _parse_verdict_json(text: str) -> dict:
+    text = _strip_code_fence(text)
+    blob = _extract_balanced_json_object(text)
+    try:
+        data = json.loads(blob)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"invalid JSON object in output: {blob[:200]!r}") from exc
+    return _coerce_verdict(data)
+
+
+def _verdict_from_cli_output(text: str) -> dict:
+    """Parse a backend CLI payload: structured wrapper, raw verdict, or prose+JSON."""
+    stripped = _strip_code_fence(text)
+    try:
+        wrapper = json.loads(stripped)
+    except json.JSONDecodeError:
+        return _parse_verdict_json(stripped)
+    if isinstance(wrapper, dict):
+        for key in ("structured_output", "structuredOutput"):
+            value = wrapper.get(key)
+            if isinstance(value, dict):
+                return _coerce_verdict(value)
+            if isinstance(value, str) and value.strip():
+                return _parse_verdict_json(value)
+        if "decision" in wrapper:
+            return _coerce_verdict(wrapper)
+        for key in ("text", "result", "response", "content", "output"):
+            value = wrapper.get(key)
+            if isinstance(value, dict) and "decision" in value:
+                return _coerce_verdict(value)
+            if isinstance(value, str) and value.strip():
+                return _parse_verdict_json(value)
+    return _parse_verdict_json(stripped)
+
+
+def _is_unknown_cli_flag_error(stderr: str, flag: str) -> bool:
+    text = stderr.lower()
+    needles = (
+        "unexpected argument",
+        "unknown option",
+        "unrecognized",
+        "invalid option",
+        "no such option",
+        "unknown flag",
+    )
+    if not any(needle in text for needle in needles):
+        return False
+    token = flag.lower()
+    return token in text or token.lstrip("-") in text
 
 
 def classify_with_codex(prompt: str, model: Optional[str] = None,
@@ -259,21 +362,28 @@ def classify_with_gemini(prompt: str, model: Optional[str] = None,
     )
 
 
-def classify_with_grok(prompt: str, model: Optional[str] = None,
-                       timeout: int = 120) -> TopicVerdict:
-    started = time.time()
+def _grok_command(prompt: str, model: Optional[str], *, use_schema: bool) -> list[str]:
     cmd = [
         "grok",
         "-p", prompt,
-        "--output-format", "plain",
+        "--output-format", "json",
         "--verbatim",
         "--no-plan",
         "--no-subagents",
         "--no-memory",
         "--disable-web-search",
     ]
+    if use_schema:
+        cmd += ["--json-schema", json.dumps(VERDICT_SCHEMA)]
     if model:
         cmd += ["-m", model]
+    return cmd
+
+
+def _invoke_grok(prompt: str, model: Optional[str], timeout: int) -> dict:
+    global _GROK_JSON_SCHEMA_SUPPORTED
+    use_schema = _GROK_JSON_SCHEMA_SUPPORTED is not False
+    cmd = _grok_command(prompt, model, use_schema=use_schema)
     result = subprocess.run(
         cmd,
         capture_output=True,
@@ -281,17 +391,56 @@ def classify_with_grok(prompt: str, model: Optional[str] = None,
         timeout=timeout,
         stdin=subprocess.DEVNULL,
     )
+    if (
+        result.returncode != 0
+        and use_schema
+        and _is_unknown_cli_flag_error(result.stderr, "--json-schema")
+    ):
+        _GROK_JSON_SCHEMA_SUPPORTED = False
+        cmd = _grok_command(prompt, model, use_schema=False)
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            stdin=subprocess.DEVNULL,
+        )
+    elif result.returncode == 0 and use_schema:
+        _GROK_JSON_SCHEMA_SUPPORTED = True
     if result.returncode != 0:
         raise RuntimeError(f"grok failed: {result.stderr.strip()[:300]}")
-    data = _parse_verdict_json(result.stdout)
-    return TopicVerdict(
-        decision=data["decision"],
-        confidence=data["confidence"],
-        reason=data["reason"],
-        backend="grok",
-        model=model or "default",
-        latency_s=round(time.time() - started, 2),
-    )
+    return _verdict_from_cli_output(result.stdout)
+
+
+def classify_with_grok(prompt: str, model: Optional[str] = None,
+                       timeout: int = 120) -> TopicVerdict:
+    started = time.time()
+    last_error: Optional[BaseException] = None
+    prompt_to_use = prompt
+    for attempt in range(2):
+        try:
+            data = _invoke_grok(prompt_to_use, model=model, timeout=timeout)
+            return TopicVerdict(
+                decision=data["decision"],
+                confidence=data["confidence"],
+                reason=data["reason"],
+                backend="grok",
+                model=model or "default",
+                latency_s=round(time.time() - started, 2),
+            )
+        except subprocess.TimeoutExpired as exc:
+            last_error = exc
+            sys.stderr.write(f"WARN: grok timed out (attempt {attempt + 1})\n")
+        except ValueError as exc:
+            last_error = exc
+            sys.stderr.write(
+                f"WARN: grok returned invalid JSON (attempt {attempt + 1}): {exc}\n"
+            )
+        if attempt == 0:
+            prompt_to_use = f"{prompt.rstrip()}\n\n{_JSON_ONLY_REMINDER}"
+    if isinstance(last_error, subprocess.TimeoutExpired):
+        raise RuntimeError(f"grok timed out after {timeout}s") from last_error
+    raise RuntimeError(f"grok returned invalid JSON: {last_error}") from last_error
 
 
 _CONF_RANK = {"high": 3, "medium": 2, "low": 1}

@@ -20,6 +20,7 @@ from typing import Iterable, Iterator, Optional
 from ruamel.yaml import YAML
 
 from prospect.institutions import categories_for_job, enrich_job
+from prospect.rate_limit import RateLimitedError, get_limiter, host_group_for
 from prospect.schema import JobPosting
 
 
@@ -1824,7 +1825,11 @@ def _fetch_json(
 ) -> dict:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     method = "POST" if payload is not None else "GET"
+    limiter = get_limiter()
+    body = b""
+    charset = "utf-8"
     for attempt in range(retries + 1):
+        limiter.before_request(url)
         req = urllib.request.Request(
             url,
             data=data,
@@ -1839,16 +1844,22 @@ def _fetch_json(
             with urllib.request.urlopen(req, timeout=timeout) as response:
                 body = response.read()
                 charset = response.headers.get_content_charset() or "utf-8"
+            limiter.record_success(url)
             break
         except urllib.error.HTTPError as e:
-            # Workday bot protection answers 429 intermittently; back off and retry
-            # before giving up on this request.
-            if e.code not in (429, 503) or attempt == retries:
+            # Workday bot protection answers 429/503; honour Retry-After (capped),
+            # spend a per-source sleep budget, and open a host-group circuit
+            # rather than stalling the rest of the nightly poll.
+            if e.code not in (429, 503):
                 raise
-            delay = min(60.0, 5.0 * (2 ** attempt))
-            retry_after = e.headers.get("Retry-After") if e.headers else None
-            if retry_after and retry_after.strip().isdigit():
-                delay = min(60.0, float(retry_after.strip()))
+            if attempt == retries:
+                limiter.note_throttle(url)
+                raise RateLimitedError(
+                    f"HTTP {e.code} after {retries + 1} attempts for {url}",
+                    host_group=host_group_for(url),
+                    reason="retries_exhausted",
+                ) from e
+            delay = limiter.delay_for_throttle(url, e.headers, attempt)
             time.sleep(delay)
     parsed = json.loads(body.decode(charset, errors="replace"))
     return parsed if isinstance(parsed, dict) else {}
@@ -2014,6 +2025,8 @@ def poll_workday(source: SourceConfig, *, timeout: float = 30.0) -> Iterator[Job
             if isinstance(external_path, str) and external_path.strip():
                 try:
                     detail = _fetch_json(_workday_detail_url(source, external_path), timeout=timeout)
+                except RateLimitedError:
+                    raise
                 except Exception:
                     detail = {}
             job = _workday_job_from_detail(source, listing, detail)
